@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DevRoom – Small pixels. Big ideas.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23ff4f9a%22/%3E%3Crect x=%226%22 y=%223%22 width=%224%22 height=%2210%22 fill=%22%23141417%22/%3E%3Crect x=%223%22 y=%226%22 width=%2210%22 height=%224%22 fill=%22%23141417%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141417;--s:#1c1c21;--s2:#25252c;--b:#34343d;--pk:#ff4f9a;--tx:#ecebf0;--mu:#8e8d9b;--ye:#ffd25e;--rd:#ff6b6b;--gr:#6bdc8c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'DM Sans',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+.px{font-family:'Pixelify Sans',monospace}.mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mu)}
+header{display:flex;gap:14px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:700}.logo i{color:var(--pk);font-style:normal}
+nav a{padding:6px 10px;color:var(--mu)}nav a.on{color:var(--pk)}
+.search{flex:1;min-width:180px;max-width:520px;background:var(--s);border:1px solid var(--b);border-radius:6px;padding:9px 12px}
+.btn{border:1px solid var(--b);background:var(--s);padding:8px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mu)}.btn.pk{background:var(--pk);border-color:var(--pk);color:#1a0610;font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:2px 8px;font-size:12px}.btn.on{border-color:var(--pk);color:var(--pk)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--pk);color:#1a0610;display:inline-grid;place-items:center;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+.hero{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.kick{color:var(--ye);font:11px 'JetBrains Mono',monospace}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:8px 0 10px}h1 b{color:var(--pk)}
+.quest{border:1px solid var(--b);background:var(--s);padding:14px 16px;border-radius:8px;max-width:300px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.chip{background:var(--s);border:1px solid var(--b);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--pk);border-color:var(--pk);color:#1a0610;font-weight:700}
+.grid{columns:5 200px;column-gap:16px}
+.card{break-inside:avoid;margin-bottom:16px;background:var(--s);border:1px solid var(--b);border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
+.card:hover{border-color:var(--pk)}.card img{display:block;width:100%;height:auto;background:#000}
+img.pixel{image-rendering:pixelated}
+.card .m{padding:10px 12px}.card h3{margin:0;font-size:14px}
+.save{position:absolute;top:8px;right:8px;background:#000a;border:1px solid var(--b);border-radius:5px;width:28px;height:28px;cursor:pointer}
+.save.on{background:var(--pk);color:#1a0610}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.stage{position:relative;border:1px solid var(--b);border-radius:8px;overflow:hidden;cursor:crosshair;background:#000}
+.stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.mk{position:absolute;width:22px;height:22px;margin:-11px;border-radius:4px;background:var(--ye);color:#000;font:700 11px 'JetBrains Mono',monospace;display:grid;place-items:center;border:2px solid #000;cursor:pointer}
+.mk.on{background:var(--pk);outline:2px solid #fff}.mk.done{background:var(--gr)}
+.panel{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:16px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--b);margin:14px 0}.tabs button{background:none;border:0;padding:8px 0;cursor:pointer;color:var(--mu)}
+.tabs button.on{color:var(--pk);border-bottom:2px solid var(--pk)}
+.cm{border:1px solid var(--b);border-radius:6px;padding:10px 12px;margin-bottom:10px;background:var(--s2)}.cm.on{border-color:var(--pk)}
+.cm .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rep{border-left:2px solid var(--b);margin:8px 0 0 6px;padding:2px 0 2px 10px}
+.st{color:var(--ye);letter-spacing:2px}.st span.off{color:#555}.st.pick span{cursor:pointer}
+.auth{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:980px;margin:0 auto}
+@media(max-width:820px){.auth{grid-template-columns:1fr}.auth .art{display:none}}
+.art{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--b)}.art canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.art div{position:absolute;left:20px;right:20px;bottom:20px;text-shadow:0 2px 6px #000}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--b);border-radius:6px;overflow:hidden;margin:16px 0}.seg a{text-align:center;padding:9px;background:var(--s)}.seg a.on{background:var(--pk);color:#1a0610;font-weight:700}
+label{display:block;margin:14px 0 4px;font-size:13px;font-weight:700}
+label.inline{display:flex;gap:8px;align-items:center;font-weight:400}
+input[type=text],input[type=email],input[type=password],input[type=file],textarea,select{width:100%;background:var(--s);border:1px solid var(--b);border-radius:6px;padding:10px 12px}
+input:focus,textarea:focus,select:focus,button:focus-visible,.card:focus-visible{outline:2px solid var(--pk);outline-offset:1px}
+.err{color:var(--rd);font-size:12px;margin-top:4px}.warn{border:1px solid #6b5a1f;background:#2a2410;color:var(--ye);padding:10px 12px;border-radius:6px;margin:12px 0;font-size:13px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:9;padding:16px}.modal .panel{width:min(460px,100%);max-height:90vh;overflow:auto}
+.tag{display:inline-block;background:var(--s2);border:1px solid var(--b);border-radius:4px;padding:1px 8px;font-size:12px;color:var(--mu);margin:0 6px 4px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--rd);padding:10px 16px;border-radius:6px;z-index:20;max-width:90vw}
+.toast.ok{border-color:var(--gr)}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.bt{background:var(--s);border:1px solid var(--b);border-radius:8px;overflow:hidden}.bt:hover{border-color:var(--pk)}
+.bt .cv{aspect-ratio:4/3;background:var(--s2);display:grid;place-items:center;color:var(--mu)}.bt .cv img{width:100%;height:100%;object-fit:cover}
+.bt .m{padding:10px 12px}
+.pick-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
+@media(prefers-reduced-motion:no-preference){.card,.bt{transition:border-color .15s}}
+</style></head><body>
+<header id="hd"></header><main id="app"></main><div id="md"></div><div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- API client ----------
+// Same-origin cookie session (Redis on the server). Every POST/PUT/DELETE sends the CSRF token.
+const S={me:null,csrf:null,cats:['Pixel art','Environments','Game UI','Character design','Level design','3D voxel'],cat:'For you',q:'',lock:0};
+class ApiErr extends Error{constructor(status,data){super(data.error||('Request failed ('+status+')'));this.status=status;this.data=data}}
+async function api(method,url,body){
+  const opt={method,headers:{},credentials:'same-origin'};
+  if(method!=='GET')opt.headers['X-CSRFToken']=S.csrf;
+  if(body instanceof FormData)opt.body=body;else if(body!==undefined){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}
+  const r=await fetch(url,opt);let data={};try{data=await r.json()}catch(e){}
+  if(data.csrf_token)S.csrf=data.csrf_token;
+  if(!r.ok){
+    if(r.status===400&&/session expired/i.test(data.error||'')&&!opt._retried){await loadMe();opt.headers['X-CSRFToken']=S.csrf;opt._retried=1;return api(method,url,body)}
+    throw new ApiErr(r.status,data)}
+  return data}
+async function loadMe(){const d=await api('GET','/api/me');S.me=d.user;return d.user}
+function toast(msg,ok){const t=$('#toast');t.innerHTML=`<div class="toast ${ok?'ok':''}">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3500)}
+// Run an action; on 401 go to login, otherwise show the server's message.
+async function act(fn){try{return await fn()}catch(e){if(e.status===401){location.hash='login';toast('Log in first.')}else toast(e.message)}}
+const needLogin=()=>{if(!S.me){location.hash='login';return true}return false};
+
+// ---------- decorative pixel art (auth pages only) ----------
+const PAL={sun:{sky:['#2b1b5a','#7a3b8f','#e8607a','#ffb35c'],lay:['#6a4a9c','#47306f','#2a1d46','#1a1230'],orb:'#ffe9a0'},
+night:{sky:['#0b0820','#1a1040','#3a1a6a','#6a2a8a'],lay:['#2a1a50','#1a1038','#100a28','#0a0618'],orb:'#d8e6ff',city:1}};
+const rng=s=>()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
+function art(k,seed,w=48,h=64){const P=PAL[k],r=rng(seed),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+for(let y=0;y<h;y++){x.fillStyle=P.sky[Math.min(3,Math.floor(y/h*4.6))];x.fillRect(0,y,w,1)}
+if(k=='night')for(let i=0;i<30;i++){x.fillStyle='#fff8';x.fillRect(r()*w|0,r()*h*.5|0,1,1)}
+const ox=w*(.25+r()*.5),oy=h*(.18+r()*.2),or=w*.09;x.fillStyle=P.orb;
+for(let j=-or;j<=or;j++)for(let i=-or;i<=or;i++)if(i*i+j*j<=or*or)x.fillRect(ox+i|0,oy+j|0,1,1);
+P.lay.forEach((col,l)=>{const base=h*(.42+l*.14),a=h*(.1-l*.015),f=.08+r()*.1,ph=r()*6;x.fillStyle=col;
+for(let i=0;i<w;i++){const y=base-a*(Math.sin(i*f+ph)+Math.sin(i*f*2.3+ph*2)*.5)|0;x.fillRect(i,y,1,h-y);
+if(P.city&&l>=2&&r()<.12){x.fillStyle='#ffd25e';x.fillRect(i,y+2+(r()*8|0),1,1);x.fillStyle=col}}});return c}
+
+// ---------- shared pieces ----------
+const plural=(n,w)=>n+' '+w+(n==1?'':'s');
+const stars=(n,pick)=>`<span class="st ${pick?'pick':''}">${[1,2,3,4,5].map(i=>`<span data-v="${i}" class="${i>n?'off':''}">★</span>`).join('')}</span>`;
+const imgTag=(p,big)=>`<img src="${esc(p.image_url)}" width="${p.width}" height="${p.height}" alt="${esc(p.title)}" ${big?'':'loading="lazy"'} class="${p.width<300?'pixel':''}" draggable="false">`;
+
+function hd(){const h=location.hash.slice(1)||'explore';
+$('#hd').innerHTML=`<a class="logo px" href="#explore">DevRoom <i>✦</i></a><nav><a href="#explore" class="${h=='explore'||h.startsWith('pin')?'on':''}">Explore</a><a href="#boards" class="${h.startsWith('board')?'on':''}">Boards</a></nav>
+<input class="search" id="q" type="text" placeholder="Search game art, pixel sprites, level concepts, tags…" value="${esc(S.q)}" aria-label="Search">
+<button class="btn" id="up">+ Upload pin</button>${S.me?`<span class="av" title="${esc(S.me.username)}">${esc(S.me.username[0].toUpperCase())}</span><button class="btn" id="lo">Log out</button>`:`<a class="btn" href="#login">Log in</a><a class="btn pk" href="#register">Register</a>`}`;
+let t;$('#q').oninput=e=>{S.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{if((location.hash.slice(1)||'explore')!='explore')location.hash='explore';else loadGrid()},250)};
+$('#up').onclick=()=>{if(!needLogin())upload()};
+if($('#lo'))$('#lo').onclick=()=>act(async()=>{await api('POST','/api/logout');await loadMe();toast('Logged out.',1);go()})}
+
+function card(p){const d=document.createElement('div');d.className='card';d.tabIndex=0;
+d.innerHTML=`${imgTag(p)}<button class="save ${p.saved?'on':''}" aria-label="Save to board" title="Save to board">▮</button><div class="m"><h3>${esc(p.title)}</h3><div class="mono">@${esc(p.author)}${p.tags.length?' · '+p.tags.map(esc).join(' · '):''}</div></div>`;
+d.onclick=e=>{if(e.target.closest('.save')){if(!needLogin())boardPicker(p.id,saved=>{p.saved=saved;e.target.classList.toggle('on',saved)})}else location.hash='pin'+p.id};
+d.onkeydown=e=>{if(e.key=='Enter')location.hash='pin'+p.id};return d}
+function fill(g,pins,empty){g.innerHTML='';pins.forEach(p=>g.append(card(p)));if(!pins.length)g.innerHTML=`<p class="mono">${empty}</p>`}
+
+// ---------- explore ----------
+async function loadGrid(){const g=$('#g');if(!g)return;
+const p=new URLSearchParams();if(S.q)p.set('q',S.q);if(S.cat=='Following')p.set('following','1');else if(S.cat!='For you')p.set('category',S.cat);
+await act(async()=>{const d=await api('GET','/api/pins?'+p);if($('#g')===g)fill(g,d.pins,'No pins match. Try another tag.')})}
+function explore(){const chips=['For you',...(S.me?['Following']:[]),...S.cats];if(!chips.includes(S.cat))S.cat='For you';
+$('#app').innerHTML=`<div class="hero"><div><div class="kick">YOUR NEXT GREAT IDEA STARTS HERE</div><h1 class="px">Small pixels. <b>Big ideas.</b></h1><p style="color:var(--mu);max-width:460px">Discover worlds, collect inspiration, and give feedback exactly where it matters.</p></div>
+<div class="quest"><div class="kick">✦ THE WEEKLY SIDE QUEST</div><b>Cozy worlds, endless possibilities.</b><br><a href="#explore" style="color:var(--pk);font-size:13px" id="qs">Explore the collection →</a></div></div>
+<div class="chips">${chips.map(c=>`<button class="chip ${c==S.cat?'on':''}">${esc(c)}</button>`).join('')}</div><div class="grid" id="g"><p class="mono">Loading…</p></div>`;
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.cat=b.textContent;explore()});$('#qs').onclick=e=>{e.preventDefault();S.cat='Environments';explore()};loadGrid()}
+
+// ---------- boards ----------
+async function boards(){if(needLogin())return;
+$('#app').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><h1 class="px" style="font-size:36px">Your boards</h1><button class="btn pk" id="nb">+ New board</button></div><div class="boards" id="bl"><p class="mono">Loading…</p></div>`;
+$('#nb').onclick=()=>newBoard(()=>boards());
+await act(async()=>{const {boards}=await api('GET','/api/boards');
+$('#bl').innerHTML=boards.length?boards.map(b=>`<a class="bt" href="#board${b.id}"><div class="cv">${b.cover_url?`<img src="${esc(b.cover_url)}" alt="">`:'empty'}</div><div class="m"><b>${esc(b.title)}</b><div class="mono">${plural(b.pin_count,'pin')}${b.is_public?'':' · private'}</div></div></a>`).join(''):'<p style="color:var(--mu)">No boards yet. Create one, then hit the bookmark on any pin.</p>'})}
+async function board(id){$('#app').innerHTML=`<a href="#boards" class="mono">← All boards</a><h1 class="px" style="font-size:36px" id="bh"></h1><p class="mono" id="bm"></p><div class="grid" id="g"></div>`;
+await act(async()=>{const d=await api('GET','/api/boards/'+id);$('#bh').textContent=d.board.title;
+$('#bm').textContent=`by @${d.board.owner} · ${plural(d.pins.length,'pin')}${d.board.is_public?'':' · private'}`;fill($('#g'),d.pins,'Nothing saved on this board yet.')})}
+function newBoard(done){$('#md').innerHTML=`<div class="modal"><form class="panel" id="nbf"><h2 class="px" style="margin-top:0">New board</h2><label for="bt">Name</label><input id="bt" type="text" maxlength="60" placeholder="Cyberpunk UI" required>
+<label class="inline"><input type="checkbox" id="bp"> Private (only you can see it)</label><div class="err" id="be"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="x">Cancel</button><button class="btn pk">Create</button></div></form></div>`;
+$('#bt').focus();$('#x').onclick=()=>$('#md').innerHTML='';
+$('#nbf').onsubmit=e=>{e.preventDefault();act(async()=>{try{const d=await api('POST','/api/boards',{title:$('#bt').value,is_public:!$('#bp').checked});$('#md').innerHTML='';done(d.board)}catch(err){if(err.status==400||err.status==409)$('#be').textContent=err.message;else throw err}})}}
+// Choose which boards a pin is on (the same pin can be on several boards).
+async function boardPicker(pinId,onChange){await act(async()=>{
+const [{boards},{pin}]=await Promise.all([api('GET','/api/boards'),api('GET','/api/pins/'+pinId)]);const on=new Set(pin.my_board_ids);
+const render=()=>{$('#md').innerHTML=`<div class="modal"><div class="panel"><h2 class="px" style="margin-top:0">Save to board</h2><div id="pl">${boards.map(b=>`<div class="pick-row"><span>${esc(b.title)}${b.is_public?'':' <span class="mono">private</span>'}</span><button class="btn sm ${on.has(b.id)?'on':''}" data-b="${b.id}">${on.has(b.id)?'Saved ✓':'Save'}</button></div>`).join('')||'<p class="mono">You have no boards yet.</p>'}</div>
+<div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px"><button class="btn" id="nb2">+ New board</button><button class="btn pk" id="x">Done</button></div></div></div>`;
+$('#x').onclick=()=>$('#md').innerHTML='';
+$('#nb2').onclick=()=>newBoard(async b=>{await api('PUT',`/api/boards/${b.id}/pins/${pinId}`);boards.push(b);on.add(b.id);onChange&&onChange(true);render()});
+$('#pl').querySelectorAll('[data-b]').forEach(btn=>btn.onclick=()=>act(async()=>{const id=+btn.dataset.b,has=on.has(id);
+await api(has?'DELETE':'PUT',`/api/boards/${id}/pins/${pinId}`);has?on.delete(id):on.add(id);onChange&&onChange(on.size>0);render()}))};render()})}
+
+// ---------- pin detail ----------
+let tab=0;
+async function pinPage(id){$('#app').innerHTML='<p class="mono">Loading…</p>';
+let pin,threads;try{[{pin},{threads}]=await Promise.all([api('GET','/api/pins/'+id),api('GET',`/api/pins/${id}/comments`)])}catch(e){$('#app').innerHTML=`<p>${esc(e.message)}</p><a href="#explore" class="mono">← Back to explore</a>`;return}
+let sel=null,pend=null,replyTo=null,rating=false;const game=pin.game;
+$('#app').innerHTML=`<a href="#explore" class="mono">← Back to explore</a><div class="split" style="margin-top:12px"><div><div class="stage" id="st">${imgTag(pin,1)}</div><p class="mono">Click anywhere on the image to leave a comment on that exact spot.</p></div>
+<div><div class="mono">${esc(pin.category.toUpperCase())}${game?' · '+esc(game.title):''}</div><h1 class="px" style="font-size:36px;margin:6px 0">${esc(pin.title)}</h1>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><span class="av">${esc(pin.author[0].toUpperCase())}</span> <b>${esc(pin.author)}</b> <span class="mono" id="fc">${plural(pin.author_followers,'follower')}</span></span>${pin.is_mine?'':`<button class="btn ${pin.author_following?'on':''}" id="fl">${pin.author_following?'Following ✓':'Follow'}</button>`}</div>
+${pin.description?`<p style="color:var(--mu)">${esc(pin.description)}</p>`:''}<div style="margin:12px 0">${pin.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
+${game?`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><span class="px" style="font-size:28px;color:var(--pk)" id="ga">${game.rating??'–'}</span> <span id="gs">${stars(Math.round(game.rating||0))}</span><div class="mono" id="gc">${plural(game.review_count,'rating')} for ${esc(game.title)}</div></div>${game.is_mine?'<span class="mono">your game</span>':`<button class="btn pk" id="rt">${game.my_review?'Edit your rating':'Rate game'}</button>`}</div><div id="rb"></div></div>`:''}
+<div class="tabs"><button data-t="0">Spatial feedback <span id="tn">${threads.length}</span></button>${game?`<button data-t="1">Reviews</button>`:''}</div><div id="cl"></div>
+<div class="panel" id="cp"></div><button class="btn" id="sv" style="margin-top:12px;width:100%">${pin.saved?'Saved ✓ (change boards)':'Save pin'}</button></div></div>`;
+const st=$('#st');
+const reload=async()=>{({threads}=await api('GET',`/api/pins/${id}/comments`));$('#tn').textContent=threads.length;mk();list()};
+function mk(){st.querySelectorAll('.mk').forEach(e=>e.remove());
+threads.forEach(c=>{const e=document.createElement('div');e.className='mk'+(c.resolved?' done':'')+(sel==c.id?' on':'');e.textContent=c.number;e.style.left=c.x*100+'%';e.style.top=c.y*100+'%';e.title=c.body;
+e.onclick=ev=>{ev.stopPropagation();sel=c.id;tab=0;tabs();mk();list();document.getElementById('c'+c.id)?.scrollIntoView({block:'nearest'})};st.append(e)});
+if(pend){const e=document.createElement('div');e.className='mk on';e.textContent='+';e.style.left=pend.x*100+'%';e.style.top=pend.y*100+'%';st.append(e)}}
+st.onclick=e=>{if(needLogin())return;const r=st.getBoundingClientRect();const cl=v=>Math.min(1,Math.max(0,v));
+pend={x:cl((e.clientX-r.left)/r.width),y:cl((e.clientY-r.top)/r.height)};sel=null;replyTo=null;comp();mk();list();$('#ct').focus()};
+const tabs=()=>document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t==tab));
+const cmHTML=(c,root)=>`<div class="mono">${root?'#'+c.number+' · ':''}${esc(c.author)}${root?` · @${Math.round(c.x*100)},${Math.round(c.y*100)}${c.resolved?' · resolved':''}`:''}</div><div>${esc(c.body)}</div>
+<div class="acts"><button class="btn sm ${c.my_vote?'on':''}" data-up="${c.id}" title="Useful">▲ ${c.votes}</button>${root?`<button class="btn sm" data-re="${c.id}">Reply</button>${pin.is_mine?`<button class="btn sm" data-rs="${c.id}">${c.resolved?'Reopen':'Mark resolved'}</button>`:''}`:''}</div>`;
+async function list(){const cl=$('#cl');
+if(tab){cl.innerHTML='<p class="mono">Loading…</p>';await act(async()=>{const d=await api('GET',`/api/games/${game.id}/reviews`);
+cl.innerHTML=d.reviews.map(r=>`<div class="cm"><b>@${esc(r.author)}</b> ${stars(r.rating)}${r.pros?`<div><span class="mono">PROS</span> ${esc(r.pros)}</div>`:''}${r.cons?`<div><span class="mono">CONS</span> ${esc(r.cons)}</div>`:''}${r.body?`<div>${esc(r.body)}</div>`:''}</div>`).join('')||'<p class="mono">No reviews yet.</p>'});return}
+cl.innerHTML=threads.map(c=>`<div class="cm ${sel==c.id?'on':''}" id="c${c.id}">${cmHTML(c,1)}${c.replies.map(r=>`<div class="rep">${cmHTML(r,0)}</div>`).join('')}
+${replyTo==c.id?`<div class="rep"><textarea id="rpl${c.id}" rows="2" placeholder="Write a reply…"></textarea><div class="acts" style="justify-content:flex-end"><button class="btn sm" data-rc="1">Cancel</button><button class="btn sm pk" data-rp="${c.id}">Reply</button></div></div>`:''}</div>`).join('')||'<p class="mono">No spot comments yet. Be the first.</p>';
+cl.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(!needLogin())act(async()=>{await api('POST',`/api/comments/${b.dataset.up}/vote`);await reload()})});
+cl.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>act(async()=>{await api('POST',`/api/comments/${b.dataset.rs}/resolve`);await reload()}));
+cl.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{if(needLogin())return;replyTo=+b.dataset.re;sel=replyTo;mk();list();$('#rpl'+replyTo).focus()});
+cl.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{replyTo=null;list()});
+cl.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>act(async()=>{const t=$('#rpl'+b.dataset.rp).value.trim();if(!t)return;
+await api('POST',`/api/pins/${id}/comments`,{parent_id:+b.dataset.rp,body:t});replyTo=null;await reload()}))}
+function comp(){$('#cp').innerHTML=pend?`<div class="mono">Pinned to ${Math.round(pend.x*100)},${Math.round(pend.y*100)}</div><textarea id="ct" rows="3" maxlength="2000" placeholder="What works here? What should change?"></textarea><div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cc">Cancel</button><button class="btn pk" id="cs">Post comment</button></div>`:`<div class="mono">Select a spot on the image to join the conversation.</div>`;
+if(pend){$('#cc').onclick=()=>{pend=null;comp();mk()};$('#cs').onclick=()=>act(async()=>{const t=$('#ct').value.trim();if(!t)return;
+await api('POST',`/api/pins/${id}/comments`,{x:pend.x,y:pend.y,body:t});pend=null;tab=0;tabs();comp();await reload();toast('Comment posted.',1)})}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;tabs();list()});
+if($('#fl'))$('#fl').onclick=()=>{if(!needLogin())act(async()=>{const d=await api(pin.author_following?'DELETE':'PUT',`/api/users/${encodeURIComponent(pin.author)}/follow`);
+pin.author_following=d.following;$('#fl').textContent=d.following?'Following ✓':'Follow';$('#fl').classList.toggle('on',d.following);$('#fc').textContent=plural(d.followers,'follower')})};
+$('#sv').onclick=()=>{if(!needLogin())boardPicker(id,s=>{pin.saved=s;$('#sv').textContent=s?'Saved ✓ (change boards)':'Save pin'})};
+if($('#rt'))$('#rt').onclick=()=>{if(needLogin())return;const my=game.my_review||{rating:0,pros:'',cons:'',body:''};let v=my.rating;
+$('#rb').innerHTML=`<div style="margin-top:10px"><div id="pk">${stars(v,1)}</div><label for="rp">Pros</label><textarea id="rp" rows="2" maxlength="2000">${esc(my.pros)}</textarea><label for="rc">Cons</label><textarea id="rc" rows="2" maxlength="2000">${esc(my.cons)}</textarea><label for="rx">Overall (optional)</label><textarea id="rx" rows="2" maxlength="2000">${esc(my.body)}</textarea><div class="err" id="re"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn pk" id="rs">Submit rating</button></div></div>`;
+$('#pk').onclick=e=>{const s=e.target.dataset.v;if(s){v=+s;$('#pk').innerHTML=stars(v,1)}};
+$('#rs').onclick=()=>act(async()=>{if(!v){$('#re').textContent='Choose 1–5 stars.';return}
+const d=await api('PUT',`/api/games/${game.id}/review`,{rating:v,pros:$('#rp').value,cons:$('#rc').value,body:$('#rx').value});
+game.my_review={rating:v,pros:$('#rp').value,cons:$('#rc').value,body:$('#rx').value};game.rating=d.rating;game.review_count=d.review_count;
+$('#ga').textContent=d.rating;$('#gs').innerHTML=stars(Math.round(d.rating));$('#gc').textContent=`${plural(d.review_count,'rating')} for ${game.title}`;$('#rb').innerHTML='';$('#rt').textContent='Edit your rating';
+toast(d.created?'Thanks! Your rating was added.':'Your rating was updated.',1);if(tab)list()})};
+tabs();mk();list();comp()}
+
+// ---------- login / register ----------
+function authPage(mode){const reg=mode=='register';
+if(S.me){location.hash='explore';return}
+$('#app').innerHTML=`<div class="auth"><div class="art" id="ar"><div><div class="px" style="font-size:30px;line-height:1.15">${reg?'Great games start with a little spark.':'Good to have you back, player.'}</div><p style="font-size:13px">${reg?'Collect the worlds you love. Find your room in the indie game universe.':'Your boards, your favorite creators, and your next big idea.'}</p></div></div>
+<form id="f" novalidate><div class="kick" style="color:var(--pk)">${reg?'PLAYER REGISTRATION':'CONTINUE YOUR ADVENTURE'}</div><h1 class="px" style="font-size:34px;margin:6px 0">${reg?'Join the room.':'Welcome back.'}</h1>
+<div class="seg"><a href="#register" class="${reg?'on':''}">Create account</a><a href="#login" class="${reg?'':'on'}">Log in</a></div>
+${reg?`<label for="u">Username</label><input id="u" type="text" placeholder="pixelwanderer" autocomplete="username" maxlength="16"><div class="err" id="e1"></div><label for="m">Email address</label><input id="m" type="email" placeholder="player@example.com" autocomplete="email"><div class="err" id="e2"></div>`:`<label for="u">Username or email</label><input id="u" type="text" autocomplete="username"><div class="err" id="e1"></div>`}
+<label for="p">Password</label><input id="p" type="password" autocomplete="${reg?'new':'current'}-password"><div class="err" id="e3"></div>
+${reg?`<label for="p2">Confirm password</label><input id="p2" type="password" autocomplete="new-password"><div class="err" id="e4"></div><label class="inline"><input type="checkbox" id="tc"> I agree to the Terms of Service and Privacy Policy.</label><div class="err" id="e5"></div>`:''}
+<div id="lk"></div><button class="btn pk" style="width:100%;margin-top:16px" id="sb">${reg?'Create account':'Log in'}</button></form></div>`;
+$('#ar').prepend(art(reg?'night':'sun',reg?1:8,48,64));
+const set=(i,t)=>{const e=$('#e'+i);if(e)e.textContent=t||''};
+function lk(){const b=$('#sb');clearInterval(lk.t);const tick=()=>{const s=Math.ceil((S.lock-Date.now())/1000);
+if(s<=0){clearInterval(lk.t);b.disabled=false;b.textContent='Log in';$('#lk').innerHTML='';return}
+b.disabled=true;b.textContent='Try again in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+if(!reg&&S.lock>Date.now()){$('#lk').innerHTML='<div class="warn">A LITTLE BREATHER… Too many login attempts. Please wait before trying again.</div>';tick();lk.t=setInterval(tick,250)}}
+lk();
+$('#f').onsubmit=e=>{e.preventDefault();[1,2,3,4,5].forEach(i=>set(i));const u=$('#u').value.trim(),p=$('#p').value;
+if(reg){let ok=1;if(!/^\w{4,16}$/.test(u)){set(1,'4–16 letters, numbers or underscores.');ok=0}if(!/^\S+@\S+\.\S+$/.test($('#m').value)){set(2,'Enter a valid email.');ok=0}
+if(p.length<10){set(3,'At least 10 characters.');ok=0}if(p!=$('#p2').value){set(4,'Passwords do not match. Try again.');ok=0}if(!$('#tc').checked){set(5,'You need to agree to continue.');ok=0}if(!ok)return;
+act(async()=>{try{const d=await api('POST','/api/register',{username:u,email:$('#m').value.trim(),password:p});S.me=d.user;toast('Welcome to DevRoom, '+d.user.username+'!',1);location.hash='explore'}
+catch(err){const f=err.data&&err.data.fields;if(f){if(f.username)set(1,f.username);if(f.email)set(2,f.email);if(f.password)set(3,f.password)}else throw err}});return}
+if(!u){set(1,'Enter your username or email.');return}
+act(async()=>{try{const d=await api('POST','/api/login',{login:u,password:p});S.me=d.user;location.hash='explore'}
+catch(err){if(err.status==429){S.lock=Date.now()+(err.data.retry_after||30)*1000;lk()}else if(err.status==401)set(3,err.message);else throw err}})}}
+
+// ---------- upload ----------
+async function upload(){let games=[];await act(async()=>{({games}=await api('GET','/api/games/mine'))});
+$('#md').innerHTML=`<div class="modal"><form class="panel" id="uf"><h2 class="px" style="margin-top:0">Upload pin</h2>
+<label for="ui">Image (PNG, JPG, GIF or WebP, max 10 MB)</label><input id="ui" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+<label for="ut">Title</label><input id="ut" type="text" maxlength="100">
+<label for="ud">Description (optional)</label><textarea id="ud" rows="2" maxlength="2000"></textarea>
+<label for="ug">Game</label><select id="ug">${games.map(g=>`<option value="${g.id}">${esc(g.title)}</option>`).join('')}<option value="new">+ New game…</option></select>
+<div id="ngw"><label for="un">New game title</label><input id="un" type="text" maxlength="100" placeholder="Lantern Town"></div>
+<label for="uc">Category</label><select id="uc">${S.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+<label for="ux">Tags (comma separated)</label><input id="ux" type="text" placeholder="sprites, lighting">
+<p class="mono">Only upload work you own, and credit the original author.</p><div class="err" id="ue"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="x">Cancel</button><button class="btn pk" id="ok">Publish</button></div></form></div>`;
+const ng=()=>$('#ngw').style.display=$('#ug').value=='new'?'':'none';ng();$('#ug').onchange=ng;
+$('#x').onclick=()=>$('#md').innerHTML='';
+$('#uf').onsubmit=e=>{e.preventDefault();const file=$('#ui').files[0];$('#ue').textContent='';
+if(!file){$('#ue').textContent='Choose an image.';return}if(file.size>10*1024*1024){$('#ue').textContent='Image is too large (max 10 MB).';return}
+const fd=new FormData();fd.append('image',file);fd.append('title',$('#ut').value);fd.append('description',$('#ud').value);fd.append('category',$('#uc').value);fd.append('tags',$('#ux').value);
+if($('#ug').value=='new')fd.append('new_game',$('#un').value);else fd.append('game_id',$('#ug').value);
+$('#ok').disabled=true;act(async()=>{try{const d=await api('POST','/api/pins',fd);$('#md').innerHTML='';toast('Pin published!',1);location.hash='pin'+d.pin.id}
+catch(err){if([400,404,413,415].includes(err.status))$('#ue').textContent=err.message;else throw err}finally{if($('#ok'))$('#ok').disabled=false}})}}
+
+// ---------- router ----------
+function go(){const h=location.hash.slice(1)||'explore';$('#md').innerHTML='';hd();window.scrollTo(0,0);
+if(h=='login'||h=='register')authPage(h);else if(h=='boards')boards();else if(/^board\d+$/.test(h))board(+h.slice(5));
+else if(/^pin\d+$/.test(h)){tab=0;pinPage(+h.slice(3))}else explore()}
+addEventListener('hashchange',go);
+loadMe().catch(()=>{}).finally(go);
+</script></body></html>

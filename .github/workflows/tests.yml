@@ -1,0 +1,74 @@
+# Regression tests: run on every pull request to main and on every push to main.
+# Uses the same apt packages as the VMs (app/packages.txt), a real PostgreSQL 16 and Redis.
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:            # a new push to the same PR cancels the older run
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: devroom
+          POSTGRES_PASSWORD: devpass      # throwaway CI-only database
+          POSTGRES_DB: devroom_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U devroom" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+
+    defaults:
+      run:
+        working-directory: app
+
+    env:
+      DEVROOM_TEST_DATABASE_URL: postgresql://devroom:devpass@localhost:5432/devroom_test
+      DEVROOM_TEST_REDIS_URL: redis://localhost:6379/15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packages (apt, same as the VMs)
+        run: |
+          sudo apt-get update -q
+          xargs -a packages.txt sudo apt-get install -y -q --no-install-recommends python3-pytest postgresql-client
+
+      - name: Unit, integration and API tests
+        run: /usr/bin/python3 -m pytest -v
+
+      - name: Smoke test (migrate, seed, start gunicorn, call the app)
+        env:
+          DEVROOM_DATABASE_URL: postgresql://devroom:devpass@localhost:5432/devroom_test
+          DEVROOM_REDIS_URL: redis://localhost:6379/0
+          DEVROOM_SECRET_KEY: ci-only-secret
+          DEVROOM_COOKIE_SECURE: "false"
+          DEVROOM_TRUSTED_PROXIES: "0"
+          DEVROOM_UPLOAD_DIR: /tmp/uploads
+        run: |
+          set -euo pipefail
+          psql "$DEVROOM_DATABASE_URL" -q -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+          /usr/bin/python3 -m devroom.migrate
+          /usr/bin/python3 -m devroom.seed
+          /usr/bin/gunicorn wsgi:app --bind 127.0.0.1:8000 --workers 2 --daemon --pid /tmp/gunicorn.pid
+          for _ in $(seq 1 20); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs localhost:8000/healthz | grep -q '"status":"ok"'
+          curl -fs localhost:8000/ | grep -q '<title>DevRoom'
+          test "$(curl -fs localhost:8000/api/pins | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["pins"]))')" = 10
+          echo "smoke test ok"
+          kill "$(cat /tmp/gunicorn.pid)"

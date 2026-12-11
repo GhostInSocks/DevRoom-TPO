@@ -1,0 +1,7 @@
+python3-flask
+python3-flaskext.wtf
+python3-psycopg
+python3-psycopg-pool
+python3-argon2
+python3-redis
+gunicorn
