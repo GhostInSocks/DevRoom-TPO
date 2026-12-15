@@ -128,3 +128,19 @@ def test_move_pin_between_boards(make_client):
     assert a.post(f"/api/boards/{two}/pins/{pid}/move", json={"to": others}).status_code == 404  # not my board
     assert a.post(f"/api/boards/{two}/pins/{pid}/move", json={}).status_code == 400
     assert [p["id"] for p in a.get(f"/api/boards/{two}").get_json()["pins"]] == [pid]  # nothing changed
+
+
+def test_saved_pins_and_board_covers(make_client):
+    a, b = make_client("10.0.0.1"), make_client("10.0.0.2")
+    a.register("anna_dev"); b.register("bob_player")
+    p1, p2, p3, p4 = (_pin(a, title=t)["id"] for t in ("One", "Two", "Three", "Four"))
+    x = b.post("/api/boards", json={"title": "X"}).get_json()["board"]["id"]
+    y = b.post("/api/boards", json={"title": "Y"}).get_json()["board"]["id"]
+    for pid in (p1, p2, p3, p4):
+        b.put(f"/api/boards/{x}/pins/{pid}")
+    b.put(f"/api/boards/{y}/pins/{p1}")
+    saved = b.get("/api/boards/saved").get_json()["pins"]
+    assert sorted(p["id"] for p in saved) == [p1, p2, p3, p4]  # each pin once, from all boards
+    assert a.get("/api/boards/saved").get_json()["pins"] == []
+    bx = next(bd for bd in b.get("/api/boards").get_json()["boards"] if bd["id"] == x)
+    assert len(bx["covers"]) == 3 and bx["cover_url"] == bx["covers"][0] and bx["updated"]
