@@ -1,15 +1,13 @@
-"""Pins: browse/search, detail, upload (with game + tags) and serving the image files."""
+"""Pins: browse/search, detail, upload (with game + tags), editing and deleting your own
+pins, and serving the image files."""
 import logging
 import os
 import re
-import secrets
-from pathlib import Path
 
 from flask import Blueprint, current_app, g, jsonify, request, send_from_directory
 
-from . import db
-from .http import ApiError, like_pattern, login_required
-from .images import sniff
+from . import db, media
+from .http import ApiError, body, like_pattern, login_required, text
 
 bp = Blueprint("pins", __name__)
 log = logging.getLogger("devroom.pins")
@@ -21,10 +19,10 @@ MEDIA_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|gif|webp)$")
 # One query used by the list and the detail view. Parameters:
 #   uid   current user id (or NULL) -> "saved" flag
 #   pid   a single pin id (or NULL)
-#   cat, q, fol, board, lim, off  filters for the list
+#   cat, q, fol, board, author, lim, off  filters for the list
 PIN_SQL = """
 SELECT p.id, p.title, p.description, p.category, p.image_path, p.width, p.height, p.created_at,
-       u.username AS author,
+       u.username AS author, u.avatar_path AS author_avatar,
        g.id AS game_id, g.title AS game_title,
        COALESCE((SELECT array_agg(t.name ORDER BY t.name) FROM pin_tags pt JOIN tags t ON t.id = pt.tag_id
                  WHERE pt.pin_id = p.id), '{}') AS tags,
@@ -44,6 +42,7 @@ WHERE (%(pid)s::bigint IS NULL OR p.id = %(pid)s)
                   WHERE pt.pin_id = p.id AND t.name ILIKE %(q)s))
   AND (%(fol)s::bigint IS NULL OR p.author_id IN (SELECT followee_id FROM follows WHERE follower_id = %(fol)s))
   AND (%(board)s::bigint IS NULL OR p.id IN (SELECT pin_id FROM board_pins WHERE board_id = %(board)s))
+  AND (%(author)s::bigint IS NULL OR p.author_id = %(author)s)
 ORDER BY p.created_at DESC, p.id DESC
 LIMIT %(lim)s OFFSET %(off)s
 """
@@ -52,7 +51,8 @@ LIMIT %(lim)s OFFSET %(off)s
 def pin_json(row: dict) -> dict:
     out = {k: row[k] for k in ("id", "title", "description", "category", "width", "height", "author",
                                "tags", "comment_count", "saved")}
-    out["image_url"] = "/media/" + row["image_path"]
+    out["image_url"] = media.media_url(row["image_path"])
+    out["author_avatar"] = media.media_url(row["author_avatar"])
     out["created_at"] = row["created_at"].isoformat()
     out["game"] = ({"id": row["game_id"], "title": row["game_title"],
                     "rating": row["avg_rating"], "review_count": row["review_count"]}
@@ -62,7 +62,7 @@ def pin_json(row: dict) -> dict:
 
 def query_pins(**kw) -> list[dict]:
     params = {"uid": g.user["id"] if g.user else None, "pid": None, "cat": None, "q": None,
-              "fol": None, "board": None, "lim": 60, "off": 0} | kw
+              "fol": None, "board": None, "author": None, "lim": 60, "off": 0} | kw
     return [pin_json(r) for r in db.all(PIN_SQL, params)]
 
 
@@ -149,16 +149,8 @@ def create_pin():
         raise ApiError(400, "Choose a category.")
     tags = _parse_tags(f.get("tags", ""))
 
-    upload = request.files.get("image")
-    if upload is None or not upload.filename:
-        raise ApiError(400, "Choose an image to upload.")
-    data = upload.read(current_app.config["MAX_IMAGE_BYTES"] + 1)
-    if len(data) > current_app.config["MAX_IMAGE_BYTES"]:
-        raise ApiError(413, "Image is too large (max 10 MB).")
-    info = sniff(data)  # real type from the file header, not from the name
-    if info is None:
-        raise ApiError(415, "Only PNG, JPG, GIF or WebP images are supported.")
-    ext, width, height = info
+    data, ext, width, height = media.read_image(request.files.get("image"),
+                                                current_app.config["MAX_IMAGE_BYTES"])
 
     game_id_raw, new_game = f.get("game_id", "").strip(), f.get("new_game", "").strip()
     if not game_id_raw and not new_game:
@@ -166,9 +158,8 @@ def create_pin():
     if new_game and len(new_game) > 100:
         raise ApiError(400, "Game title is too long (max 100 characters).")
 
-    upload_dir = Path(current_app.config["UPLOAD_DIR"])
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    name = f"{secrets.token_hex(16)}.{ext}"  # random name: no path tricks, no guessing
+    upload_dir = media.upload_dir()
+    name = media.new_name(ext)  # random name: no path tricks, no guessing
     tmp = upload_dir / (name + ".part")
     tmp.write_bytes(data)
     try:
@@ -188,12 +179,7 @@ def create_pin():
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
                 (uid, game_id, name, width, height, title, description, category),
             ).fetchone()["id"]
-            for t in tags:
-                tag_id = conn.execute(
-                    "INSERT INTO tags (name) VALUES (%s) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id",
-                    (t,),
-                ).fetchone()["id"]
-                conn.execute("INSERT INTO pin_tags (pin_id, tag_id) VALUES (%s, %s)", (pin_id, tag_id))
+            _set_tags(conn, pin_id, tags)
         os.replace(tmp, upload_dir / name)  # file appears only once the database row exists
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -202,8 +188,86 @@ def create_pin():
     return jsonify(pin=query_pins(pid=pin_id, lim=1)[0]), 201
 
 
+def _set_tags(conn, pin_id: int, tags: list[str]) -> None:
+    conn.execute("DELETE FROM pin_tags WHERE pin_id = %s", (pin_id,))
+    for t in tags:
+        tag_id = conn.execute(
+            "INSERT INTO tags (name) VALUES (%s) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id",
+            (t,),
+        ).fetchone()["id"]
+        conn.execute("INSERT INTO pin_tags (pin_id, tag_id) VALUES (%s, %s)", (pin_id, tag_id))
+
+
+def _own_pin(conn, pin_id: int) -> dict:
+    pin = conn.execute("SELECT id, author_id, image_path FROM pins WHERE id = %s FOR UPDATE", (pin_id,)).fetchone()
+    if pin is None:
+        raise ApiError(404, "Pin not found.")
+    if pin["author_id"] != g.user["id"]:
+        raise ApiError(403, "You can only change your own pins.")
+    return pin
+
+
+@bp.patch("/api/pins/<int:pin_id>")
+@login_required
+def edit_pin(pin_id: int):
+    """JSON with any of: title, description, category, tags (list or comma separated),
+    game_id (one of my games) or new_game (title of a new game). Only the given fields change."""
+    data = body()
+    changes = {}
+    if "title" in data:
+        changes["title"] = text(data, "title", min_len=1, max_len=100)
+    if "description" in data:
+        changes["description"] = text(data, "description", max_len=2000)
+    if "category" in data:
+        if data["category"] not in CATEGORIES:
+            raise ApiError(400, "Choose a category.")
+        changes["category"] = data["category"]
+    tags = None
+    if "tags" in data:
+        raw = data["tags"]
+        if isinstance(raw, list) and all(isinstance(t, str) for t in raw):
+            raw = ",".join(raw)
+        if not isinstance(raw, str):
+            raise ApiError(400, "Tags must be text.")
+        tags = _parse_tags(raw)
+    new_game = text(data, "new_game", max_len=100) if "new_game" in data else ""
+
+    with db.transaction() as conn:
+        _own_pin(conn, pin_id)
+        uid = g.user["id"]
+        if new_game:
+            changes["game_id"] = conn.execute("INSERT INTO games (developer_id, title) VALUES (%s, %s) RETURNING id",
+                                              (uid, new_game)).fetchone()["id"]
+        elif "game_id" in data:
+            gid = data["game_id"]
+            if not isinstance(gid, int) or isinstance(gid, bool):
+                raise ApiError(400, "game_id must be a number.")
+            if conn.execute("SELECT 1 FROM games WHERE id = %s AND developer_id = %s", (gid, uid)).fetchone() is None:
+                raise ApiError(404, "Game not found among your games.")
+            changes["game_id"] = gid
+        if changes:
+            cols = ", ".join(f"{k} = %({k})s" for k in changes)  # keys come from the fixed list above
+            conn.execute(f"UPDATE pins SET {cols} WHERE id = %(id)s", changes | {"id": pin_id})
+        if tags is not None:
+            _set_tags(conn, pin_id, tags)
+    log.info("pin edited id=%s user=%s fields=%s", pin_id, g.user["id"], sorted(changes) + (["tags"] if tags is not None else []))
+    return jsonify(pin=query_pins(pid=pin_id, lim=1)[0])
+
+
+@bp.delete("/api/pins/<int:pin_id>")
+@login_required
+def delete_pin(pin_id: int):
+    """Deletes the pin with its comments, votes and board entries (ON DELETE CASCADE), then the file."""
+    with db.transaction() as conn:
+        pin = _own_pin(conn, pin_id)
+        conn.execute("DELETE FROM pins WHERE id = %s", (pin_id,))
+    media.remove(pin["image_path"])  # only after the row is really gone
+    log.info("pin deleted id=%s user=%s", pin_id, g.user["id"])
+    return jsonify(ok=True)
+
+
 @bp.get("/media/<name>")
-def media(name: str):
+def serve_media(name: str):
     if not MEDIA_RE.match(name):
         raise ApiError(404, "Not found.")
     resp = send_from_directory(current_app.config["UPLOAD_DIR"], name, max_age=86400)

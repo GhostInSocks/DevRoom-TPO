@@ -89,6 +89,7 @@ class Client:
     def post(self, url, **kw): return self._call("POST", url, **kw)
     def put(self, url, **kw): return self._call("PUT", url, **kw)
     def delete(self, url, **kw): return self._call("DELETE", url, **kw)
+    def patch(self, url, **kw): return self._call("PATCH", url, **kw)
 
     # shortcuts
     def register(self, username, password="correct-horse-1", email=None):

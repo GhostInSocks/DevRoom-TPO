@@ -69,6 +69,6 @@ jobs:
           for _ in $(seq 1 20); do curl -fs localhost:8000/healthz && break; sleep 1; done
           curl -fs localhost:8000/healthz | grep -q '"status":"ok"'
           curl -fs localhost:8000/ | grep -q '<title>DevRoom'
-          test "$(curl -fs localhost:8000/api/pins | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["pins"]))')" = 10
+          test "$(curl -fs localhost:8000/api/pins | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["pins"]))')" = 40
           echo "smoke test ok"
           kill "$(cat /tmp/gunicorn.pid)"

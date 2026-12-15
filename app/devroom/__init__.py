@@ -39,7 +39,7 @@ def create_app() -> Flask:
         g.user = None
         uid = session.get("uid")
         if uid is not None:
-            g.user = db.one("SELECT id, username FROM users WHERE id = %s", (uid,))
+            g.user = db.one("SELECT id, username, avatar_path FROM users WHERE id = %s", (uid,))
             if g.user is None:  # account deleted while logged in
                 session.clear()
 
