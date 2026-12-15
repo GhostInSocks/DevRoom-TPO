@@ -5,6 +5,8 @@ from flask import Blueprint, g, jsonify
 
 from . import db
 from .http import ApiError, body, login_required, text
+from .notifications import notify
+from .pins import visible_pin
 
 bp = Blueprint("comments", __name__, url_prefix="/api")
 
@@ -26,8 +28,7 @@ def _comment_json(r: dict) -> dict:
 
 @bp.get("/pins/<int:pin_id>/comments")
 def list_comments(pin_id: int):
-    if db.one("SELECT 1 FROM pins WHERE id = %s", (pin_id,)) is None:
-        raise ApiError(404, "Pin not found.")
+    visible_pin(pin_id)
     rows = db.all(COMMENTS_SQL, {"uid": g.user["id"] if g.user else None, "pin": pin_id})
     threads, by_id = [], {}
     for r in rows:
@@ -53,12 +54,14 @@ def _coord(data: dict, key: str) -> float:
 @login_required
 def create_comment(pin_id: int):
     data = body()
+    pin = visible_pin(pin_id)
     text_ = text(data, "body", min_len=1, max_len=2000, label="Comment")
     parent_id = data.get("parent_id")
+    parent = None
     if parent_id is None:  # new thread on a spot of the image
         x, y = _coord(data, "x"), _coord(data, "y")
     else:  # reply: must target a thread (top-level comment) on the same pin
-        parent = db.one("SELECT pin_id, parent_id FROM comments WHERE id = %s",
+        parent = db.one("SELECT pin_id, parent_id, author_id FROM comments WHERE id = %s",
                         (parent_id if isinstance(parent_id, int) else -1,))
         if parent is None or parent["pin_id"] != pin_id:
             raise ApiError(404, "Thread not found.")
@@ -66,11 +69,16 @@ def create_comment(pin_id: int):
             raise ApiError(400, "Reply to the thread, not to a reply.")
         x = y = None
     try:
-        row = db.one(
-            """INSERT INTO comments (pin_id, author_id, parent_id, x, y, body)
-               VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
-            (pin_id, g.user["id"], parent_id, x, y, text_),
-        )
+        with db.transaction() as conn:
+            row = conn.execute(
+                """INSERT INTO comments (pin_id, author_id, parent_id, x, y, body)
+                   VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
+                (pin_id, g.user["id"], parent_id, x, y, text_),
+            ).fetchone()
+            excerpt = text_ if len(text_) <= 120 else text_[:117] + "..."
+            notify(conn, pin["author_id"], g.user["id"], "pin_comment", pin_id=pin_id, message=excerpt)
+            if parent and parent["author_id"] != pin["author_id"]:  # the pin author already got one
+                notify(conn, parent["author_id"], g.user["id"], "comment_reply", pin_id=pin_id, message=excerpt)
     except psycopg.errors.ForeignKeyViolation:
         raise ApiError(404, "Pin not found.") from None
     return jsonify(id=row["id"]), 201

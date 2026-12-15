@@ -4,10 +4,13 @@ import logging
 import os
 import re
 
+import psycopg
+
 from flask import Blueprint, current_app, g, jsonify, request, send_from_directory
 
 from . import db, media
 from .http import ApiError, body, like_pattern, login_required, text
+from .notifications import notify
 
 bp = Blueprint("pins", __name__)
 log = logging.getLogger("devroom.pins")
@@ -17,9 +20,10 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9 \-]{0,29}$")
 MEDIA_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|gif|webp)$")
 
 # One query used by the list and the detail view. Parameters:
-#   uid   current user id (or NULL) -> "saved" flag
+#   uid   current user id (or NULL) -> "saved" and "liked" flags
 #   pid   a single pin id (or NULL)
-#   cat, q, fol, board, author, lim, off  filters for the list
+#   banned  true = also return banned pins (only for their author's own profile and moderators)
+#   cat, q, fol, board, author, saved_by, lim, off  filters for the list
 PIN_SQL = """
 SELECT p.id, p.title, p.description, p.category, p.image_path, p.width, p.height, p.created_at,
        u.username AS author, u.avatar_path AS author_avatar,
@@ -28,6 +32,9 @@ SELECT p.id, p.title, p.description, p.category, p.image_path, p.width, p.height
                  WHERE pt.pin_id = p.id), '{}') AS tags,
        r.avg_rating, r.review_count,
        (SELECT count(*) FROM comments c WHERE c.pin_id = p.id) AS comment_count,
+       (SELECT count(*) FROM pin_likes l WHERE l.pin_id = p.id) AS like_count,
+       EXISTS (SELECT 1 FROM pin_likes l WHERE l.pin_id = p.id AND l.user_id = %(uid)s) AS liked,
+       p.banned_at IS NOT NULL AS banned, p.ban_reason, p.author_id,
        EXISTS (SELECT 1 FROM board_pins bp JOIN boards b ON b.id = bp.board_id
                WHERE bp.pin_id = p.id AND b.owner_id = %(uid)s) AS saved
 FROM pins p
@@ -36,6 +43,7 @@ LEFT JOIN games g ON g.id = p.game_id
 LEFT JOIN LATERAL (SELECT round(avg(rating), 1)::float AS avg_rating, count(*) AS review_count
                    FROM reviews WHERE game_id = p.game_id) r ON true
 WHERE (%(pid)s::bigint IS NULL OR p.id = %(pid)s)
+  AND (p.banned_at IS NULL OR %(banned)s)
   AND (%(cat)s::text IS NULL OR p.category = %(cat)s)
   AND (%(q)s::text IS NULL OR p.title ILIKE %(q)s OR u.username ILIKE %(q)s OR g.title ILIKE %(q)s
        OR EXISTS (SELECT 1 FROM pin_tags pt JOIN tags t ON t.id = pt.tag_id
@@ -43,6 +51,8 @@ WHERE (%(pid)s::bigint IS NULL OR p.id = %(pid)s)
   AND (%(fol)s::bigint IS NULL OR p.author_id IN (SELECT followee_id FROM follows WHERE follower_id = %(fol)s))
   AND (%(board)s::bigint IS NULL OR p.id IN (SELECT pin_id FROM board_pins WHERE board_id = %(board)s))
   AND (%(author)s::bigint IS NULL OR p.author_id = %(author)s)
+  AND (%(saved_by)s::bigint IS NULL OR p.id IN (SELECT bp.pin_id FROM board_pins bp JOIN boards b ON b.id = bp.board_id
+                                                WHERE b.owner_id = %(saved_by)s))
 ORDER BY p.created_at DESC, p.id DESC
 LIMIT %(lim)s OFFSET %(off)s
 """
@@ -50,7 +60,10 @@ LIMIT %(lim)s OFFSET %(off)s
 
 def pin_json(row: dict) -> dict:
     out = {k: row[k] for k in ("id", "title", "description", "category", "width", "height", "author",
-                               "tags", "comment_count", "saved")}
+                               "tags", "comment_count", "saved", "like_count", "liked", "banned")}
+    if row["banned"]:
+        out["ban_reason"] = row["ban_reason"]
+    out["author_id"] = row["author_id"]  # removed again by the views, used by can_see()
     out["image_url"] = media.media_url(row["image_path"])
     out["author_avatar"] = media.media_url(row["author_avatar"])
     out["created_at"] = row["created_at"].isoformat()
@@ -61,9 +74,15 @@ def pin_json(row: dict) -> dict:
 
 
 def query_pins(**kw) -> list[dict]:
+    """Pins as JSON dicts. The internal author_id is kept only with keep_ids=True."""
+    keep = kw.pop("keep_ids", False)
     params = {"uid": g.user["id"] if g.user else None, "pid": None, "cat": None, "q": None,
-              "fol": None, "board": None, "author": None, "lim": 60, "off": 0} | kw
-    return [pin_json(r) for r in db.all(PIN_SQL, params)]
+              "fol": None, "board": None, "author": None, "saved_by": None, "banned": False, "lim": 60, "off": 0} | kw
+    pins = [pin_json(r) for r in db.all(PIN_SQL, params)]
+    if not keep:
+        for p in pins:
+            p.pop("author_id")
+    return pins
 
 
 def _int_arg(name: str, default: int, lo: int, hi: int) -> int:
@@ -89,12 +108,30 @@ def list_pins():
     return jsonify(pins=pins, categories=CATEGORIES)
 
 
+def can_see(pin_row: dict | None) -> bool:
+    """A banned pin is visible only to its author and to moderators."""
+    if pin_row is None:
+        return False
+    if not pin_row.get("banned"):
+        return True
+    return bool(g.user) and (g.user["id"] == pin_row["author_id"] or g.user["is_admin"])
+
+
+def visible_pin(pin_id: int) -> dict:
+    """The pin's row for actions (like, comment, save, report); 404 if it does not exist or is hidden."""
+    row = db.one("SELECT id, author_id, title, banned_at IS NOT NULL AS banned FROM pins WHERE id = %s", (pin_id,))
+    if not can_see(row):
+        raise ApiError(404, "Pin not found.")
+    return row
+
+
 @bp.get("/api/pins/<int:pin_id>")
 def get_pin(pin_id: int):
-    rows = query_pins(pid=pin_id, lim=1)
-    if not rows:
+    rows = query_pins(pid=pin_id, lim=1, banned=True, keep_ids=True)
+    if not rows or not can_see(rows[0]):
         raise ApiError(404, "Pin not found.")
     pin = rows[0]
+    pin.pop("author_id")
     uid = g.user["id"] if g.user else None
     extra = db.one(
         """SELECT (SELECT count(*) FROM follows f WHERE f.followee_id = u.id) AS followers,
@@ -108,6 +145,8 @@ def get_pin(pin_id: int):
     pin["author_following"] = extra["following"]
     pin["my_board_ids"] = extra["my_board_ids"]
     pin["is_mine"] = bool(g.user) and g.user["username"] == pin["author"]
+    pin["reported"] = bool(uid) and db.one("SELECT 1 FROM pin_reports WHERE pin_id = %s AND reporter_id = %s",
+                                            (pin_id, uid)) is not None
     if pin["game"]:
         mine = db.one("SELECT rating, pros, cons, body FROM reviews WHERE game_id = %s AND author_id = %s",
                       (pin["game"]["id"], uid)) if uid else None
@@ -185,7 +224,7 @@ def create_pin():
         tmp.unlink(missing_ok=True)
         raise
     log.info("pin created id=%s user=%s bytes=%s", pin_id, g.user["id"], len(data))
-    return jsonify(pin=query_pins(pid=pin_id, lim=1)[0]), 201
+    return jsonify(pin=query_pins(pid=pin_id, lim=1, banned=True)[0]), 201
 
 
 def _set_tags(conn, pin_id: int, tags: list[str]) -> None:
@@ -251,7 +290,7 @@ def edit_pin(pin_id: int):
         if tags is not None:
             _set_tags(conn, pin_id, tags)
     log.info("pin edited id=%s user=%s fields=%s", pin_id, g.user["id"], sorted(changes) + (["tags"] if tags is not None else []))
-    return jsonify(pin=query_pins(pid=pin_id, lim=1)[0])
+    return jsonify(pin=query_pins(pid=pin_id, lim=1, banned=True)[0])
 
 
 @bp.delete("/api/pins/<int:pin_id>")
@@ -264,6 +303,49 @@ def delete_pin(pin_id: int):
     media.remove(pin["image_path"])  # only after the row is really gone
     log.info("pin deleted id=%s user=%s", pin_id, g.user["id"])
     return jsonify(ok=True)
+
+
+def _like_state(pin_id: int) -> dict:
+    return db.one("""SELECT (SELECT count(*) FROM pin_likes WHERE pin_id = %(p)s) AS like_count,
+                            EXISTS (SELECT 1 FROM pin_likes WHERE pin_id = %(p)s AND user_id = %(u)s) AS liked""",
+                  {"p": pin_id, "u": g.user["id"]})
+
+
+@bp.put("/api/pins/<int:pin_id>/like")
+@login_required
+def like(pin_id: int):
+    pin = visible_pin(pin_id)
+    with db.transaction() as conn:
+        added = conn.execute("INSERT INTO pin_likes (pin_id, user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                             (pin_id, g.user["id"])).rowcount
+        if added:
+            notify(conn, pin["author_id"], g.user["id"], "pin_like", pin_id=pin_id)
+    return jsonify(**_like_state(pin_id))
+
+
+@bp.delete("/api/pins/<int:pin_id>/like")
+@login_required
+def unlike(pin_id: int):
+    visible_pin(pin_id)
+    db.execute("DELETE FROM pin_likes WHERE pin_id = %s AND user_id = %s", (pin_id, g.user["id"]))
+    return jsonify(**_like_state(pin_id))
+
+
+@bp.post("/api/pins/<int:pin_id>/report")
+@login_required
+def report(pin_id: int):
+    """Report a pin to the moderators, once per user per pin."""
+    pin = visible_pin(pin_id)
+    if pin["author_id"] == g.user["id"]:
+        raise ApiError(400, "You cannot report your own pin.")
+    reason = text(body(), "reason", min_len=1, max_len=300, label="Reason")
+    try:
+        db.execute("INSERT INTO pin_reports (pin_id, reporter_id, reason) VALUES (%s, %s, %s)",
+                   (pin_id, g.user["id"], reason))
+    except psycopg.errors.UniqueViolation:
+        raise ApiError(409, "You already reported this pin. Thanks, a moderator will look at it.") from None
+    log.info("pin reported id=%s by=%s", pin_id, g.user["id"])
+    return jsonify(ok=True), 201
 
 
 @bp.get("/media/<name>")

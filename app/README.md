@@ -11,7 +11,7 @@ The frontend is a single page (`devroom/static/index.html`) served by Flask at `
 | Register / log in / log out | `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me` |
 | Developer publishes pins (image, tags, game) | `POST /api/pins` (multipart), `GET /api/games/mine`, `GET /media/<file>` |
 | Browse, search, filter | `GET /api/pins?q=&category=&following=1`, `GET /api/pins/<id>` |
-| Save pins to boards (one pin on many boards) | `GET/POST /api/boards`, `GET /api/boards/<id>`, `PUT/DELETE /api/boards/<id>/pins/<pin>` |
+| Save pins to boards (one pin on many boards) | `GET/POST /api/boards`, `GET /api/boards/<id>`, `PUT/DELETE /api/boards/<id>/pins/<pin>`, `GET /api/boards/saved` (all pins I saved) |
 | Comment on an exact spot (x, y), reply in threads | `GET/POST /api/pins/<id>/comments`, `POST /api/comments/<id>/resolve` (pin author) |
 | Rate a game 1–5 with pros/cons, once per user | `GET /api/games/<id>/reviews`, `PUT /api/games/<id>/review` |
 | Thumbs up for useful comments, once per user | `POST /api/comments/<id>/vote` (toggle) |
@@ -20,10 +20,22 @@ The frontend is a single page (`devroom/static/index.html`) served by Flask at `
 | Own profile: bio and profile picture | `PATCH /api/me/profile`, `POST/DELETE /api/me/avatar` (multipart, max 5 MB) |
 | Edit or delete your own pin | `PATCH /api/pins/<id>` (title, description, category, tags, game), `DELETE /api/pins/<id>` (author only) |
 | Organize boards | `PATCH/DELETE /api/boards/<id>` (name, description, private), `POST /api/boards/<id>/pins/<pin>/move` |
+| Like a pin (heart) | `PUT/DELETE /api/pins/<id>/like` |
+| Notifications (like, comment, reply, follow, game rating, pin banned) | `GET /api/notifications`, `GET /api/notifications/unread`, `POST /api/notifications/read` |
+| Report a pin; moderators ban or unban it | `POST /api/pins/<id>/report`, `GET /api/admin/reports`, `POST /api/admin/pins/<id>/ban`, `.../unban`, `.../dismiss` |
+| Several accounts in one browser (max 5) | `POST /api/login` / `POST /api/register` with `"add": true`, `POST /api/accounts/switch`, `POST /api/logout` (`{"all": true}` logs out of all) |
 
 Visitors who are not logged in can browse for a few seconds; after about 5 seconds of scrolling a login wall
 (like Pinterest) asks them to log in or register. After logging in they return to the page they were on.
-"+ Upload pin" is only shown to logged-in users.
+"+ Create pin" is only shown to logged-in users.
+
+**Moderators.** Give someone moderator rights on the server with `python3 -m devroom.admin grant <username>`
+(`revoke` takes them away). A banned pin disappears for everybody except its author (who sees the reason and
+gets a notification) and the moderators. In the demo data the moderator is `moderator`.
+
+**Sessions.** A login lasts 30 days. Each user has a random `session_key`; the session stores it next to the user
+id and only counts while both match. So an old cookie can never log you in as somebody else (for example after
+the database was reset and the ids were reused).
 
 All POST/PUT/DELETE requests need the CSRF token from `GET /api/me` in the `X-CSRFToken` header. Errors are JSON: `{"error": "..."}`.
 
@@ -45,11 +57,14 @@ devroom/
   comments.py   spatial comments, replies, votes, resolve
   games.py      my games, reviews
   users.py      profiles, followers/following, bio, profile picture, follow
+  notifications.py  notify() helper and the notifications API
+  admin.py      moderation API (reports, ban, unban) and the "grant moderator" command
   main.py       / (frontend), /healthz
   migrate.py    applies migrations/*.sql once each
-  seed.py       demo content: 20 users with bios and pictures, 40 pins, boards, follows, comments, reviews
+  seed.py       demo content: 22 users (1 moderator), 100 pins, boards, follows, likes, comments, reviews,
+                reports, a banned pin and the notifications they produced
   static/index.html   the frontend
-migrations/     001_init.sql (schema), 002_categories_follows.sql, 003_profiles.sql
+migrations/     001_init.sql (schema), 002_categories_follows.sql, 003_profiles.sql, 004_social.sql
 tests/          pytest suite (unit, API/E2E over HTTP, DB constraints)
 ```
 
@@ -81,7 +96,7 @@ The test database and Redis DB 15 are wiped by the tests: never point them at re
 
 | Kind | Files | Examples |
 |---|---|---|
-| Functional / E2E (black box, over HTTP) | `test_pins_boards.py`, `test_feedback.py`, `test_auth.py`, `test_profiles.py`, `test_editing.py` | every user story, search, private boards, follow feed, profiles, profile pictures, editing and deleting pins, organizing boards |
+| Functional / E2E (black box, over HTTP) | `test_pins_boards.py`, `test_feedback.py`, `test_auth.py`, `test_profiles.py`, `test_editing.py`, `test_social.py` | every user story, search, private boards, follow feed, profiles, profile pictures, editing and deleting pins, organizing boards, likes, notifications, reports and bans, switching accounts |
 | Integration (grey box, real DB/Redis) | `test_auth.py`, `test_db_constraints.py`, `test_seed.py` | migrations, UNIQUE/CHECK constraints, sessions in Redis, 429 rate limit, CSRF |
 | Unit (white box) | `test_unit.py` | image header parsing, `safe_next`, Argon2id |
 

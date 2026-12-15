@@ -3,6 +3,7 @@ from flask import Blueprint, g, jsonify
 
 from . import db
 from .http import ApiError, body, login_required, text
+from .notifications import notify
 
 bp = Blueprint("games", __name__, url_prefix="/api/games")
 
@@ -51,14 +52,17 @@ def put_review(game_id: int):
     pros = text(data, "pros", max_len=2000)
     cons = text(data, "cons", max_len=2000)
     text_ = text(data, "body", max_len=2000)
-    row = db.one(
-        """INSERT INTO reviews (game_id, author_id, rating, pros, cons, body) VALUES (%s, %s, %s, %s, %s, %s)
-           ON CONFLICT (game_id, author_id)
-           DO UPDATE SET rating = EXCLUDED.rating, pros = EXCLUDED.pros, cons = EXCLUDED.cons,
-                         body = EXCLUDED.body, updated_at = now()
-           RETURNING (xmax = 0) AS created""",
-        (game_id, g.user["id"], rating, pros, cons, text_),
-    )
+    with db.transaction() as conn:
+        row = conn.execute(
+            """INSERT INTO reviews (game_id, author_id, rating, pros, cons, body) VALUES (%s, %s, %s, %s, %s, %s)
+               ON CONFLICT (game_id, author_id)
+               DO UPDATE SET rating = EXCLUDED.rating, pros = EXCLUDED.pros, cons = EXCLUDED.cons,
+                             body = EXCLUDED.body, updated_at = now()
+               RETURNING (xmax = 0) AS created""",
+            (game_id, g.user["id"], rating, pros, cons, text_),
+        ).fetchone()
+        if row["created"]:  # a new rating, not an edit of an old one
+            notify(conn, game["developer_id"], g.user["id"], "game_review", game_id=game_id, message=f"{rating}/5")
     summary = db.one("SELECT round(avg(rating), 1)::float AS rating, count(*) AS review_count "
                      "FROM reviews WHERE game_id = %s", (game_id,))
     return jsonify(created=row["created"], **summary), 201 if row["created"] else 200

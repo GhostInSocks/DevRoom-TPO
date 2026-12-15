@@ -5,7 +5,7 @@ from flask import Blueprint, g, jsonify
 
 from . import db, media
 from .http import ApiError, body, login_required, text
-from .pins import query_pins
+from .pins import query_pins, visible_pin
 
 bp = Blueprint("boards", __name__, url_prefix="/api/boards")
 
@@ -15,14 +15,20 @@ def boards_of(owner_id: int, include_private: bool) -> list[dict]:
     rows = db.all(
         """SELECT b.id, b.title, b.description, b.is_public,
                   (SELECT count(*) FROM board_pins bp WHERE bp.board_id = b.id) AS pin_count,
-                  (SELECT p.image_path FROM board_pins bp JOIN pins p ON p.id = bp.pin_id
-                   WHERE bp.board_id = b.id ORDER BY bp.added_at DESC, p.id DESC LIMIT 1) AS cover
+                  (SELECT array_agg(c.image_path) FROM (
+                       SELECT p.image_path FROM board_pins bp JOIN pins p ON p.id = bp.pin_id
+                       WHERE bp.board_id = b.id AND p.banned_at IS NULL
+                       ORDER BY bp.added_at DESC, p.id DESC LIMIT 3) c) AS covers,
+                  coalesce((SELECT max(bp.added_at) FROM board_pins bp WHERE bp.board_id = b.id), b.created_at) AS updated
            FROM boards b WHERE b.owner_id = %s AND (b.is_public OR %s)
            ORDER BY b.created_at, b.id""",
         (owner_id, include_private),
     )
     for r in rows:
-        r["cover_url"] = media.media_url(r.pop("cover"))
+        covers = [media.media_url(c) for c in (r.pop("covers") or [])]
+        r["covers"] = covers                       # up to 3 newest pins, for the collage
+        r["cover_url"] = covers[0] if covers else None
+        r["updated"] = r["updated"].isoformat()  # last time a pin was added
     return rows
 
 
@@ -30,6 +36,13 @@ def boards_of(owner_id: int, include_private: bool) -> list[dict]:
 @login_required
 def my_boards():
     return jsonify(boards=boards_of(g.user["id"], include_private=True))
+
+
+@bp.get("/saved")
+@login_required
+def saved_pins():
+    """Every pin I saved on any of my boards ("Your saved ideas" -> Pins)."""
+    return jsonify(pins=query_pins(saved_by=g.user["id"], lim=200))
 
 
 @bp.post("")
@@ -47,7 +60,7 @@ def create_board():
         )
     except psycopg.errors.UniqueViolation:
         raise ApiError(409, "You already have a board with that name.") from None
-    row["pin_count"], row["cover_url"] = 0, None
+    row["pin_count"], row["cover_url"], row["covers"] = 0, None, []
     return jsonify(board=row), 201
 
 
@@ -108,6 +121,7 @@ def delete_board(board_id: int):
 @login_required
 def add_pin(board_id: int, pin_id: int):
     _board_for(board_id, must_own=True)
+    visible_pin(pin_id)
     try:
         db.execute("INSERT INTO board_pins (board_id, pin_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                    (board_id, pin_id))

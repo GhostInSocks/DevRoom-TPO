@@ -11,16 +11,36 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'DM Sans',system-ui,sans-serif}
 a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
 .px{font-family:'Pixelify Sans',monospace}.mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mu)}
-header{display:flex;gap:14px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+header{display:flex;gap:14px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--bg);z-index:6}
+.sbox{flex:1;min-width:0;display:flex}.hr{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none}
+.ib{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid transparent;background:none;cursor:pointer;display:grid;place-items:center;color:var(--tx)}.ib:hover,.ib.on{background:var(--s2);border-color:var(--b)}
+.ib svg{width:22px;height:22px}.badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rd);color:#fff;font:700 11px/18px 'DM Sans',sans-serif;text-align:center}
+.accb{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:22px;padding:3px 6px 3px 3px;cursor:pointer;color:var(--tx)}.accb:hover,.accb.on{background:var(--s2);border-color:var(--b)}
+.dd{position:fixed;top:64px;right:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;z-index:8;box-shadow:0 12px 32px #000a}
+.dd .row{display:flex;gap:10px;align-items:center;padding:8px;border-radius:6px;width:100%;background:none;border:0;text-align:left;cursor:pointer;color:var(--tx)}.dd .row:hover{background:var(--s2)}
+.dd hr{border:0;border-top:1px solid var(--b);margin:8px 0}.dd .kick{margin:6px 8px}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-radius:6px;cursor:pointer}.nt:hover{background:var(--s2)}.nt.new{background:#ff4f9a14}
+.nt .tx{flex:1;min-width:0;font-size:13px}.nt .tx q{color:var(--mu)}.nt img.th{width:44px;height:44px;object-fit:cover;border-radius:4px;image-rendering:pixelated;flex:none}
+.nt .ic{width:30px;height:30px;border-radius:50%;background:var(--rd);display:grid;place-items:center;font-weight:700;flex:none}
+.svtop{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:8px}.svtop h1{font-size:clamp(30px,5vw,48px);margin:0}
+.mecard{display:flex;align-items:center;gap:14px}.mecard .st2{font-size:14px}.mecard .st2 button{background:none;border:0;padding:0;cursor:pointer;font-weight:700}.mecard .st2 button:hover{color:var(--pk)}
+.ptabs.left{justify-content:flex-start;margin:18px 0 14px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.bar .chip{margin:0}.bar .sp{flex:1}
+.col{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;position:absolute;inset:0}.col img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;background:var(--s2)}.col img:first-child{grid-row:1/3}.col i{background:var(--s2)}
+.bt .cv{position:relative}.lock{position:absolute;top:8px;left:8px;background:#000c;border:1px solid var(--b);border-radius:12px;padding:1px 8px;font:11px 'JetBrains Mono',monospace;color:var(--tx)}
+.bn{position:absolute;top:8px;left:8px;background:var(--rd);color:#fff;font:700 11px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:4px}
+.rep-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--b)}.rep-row img{width:72px;height:72px;object-fit:cover;border-radius:6px;image-rendering:pixelated;flex:none}
+@media(max-width:760px){header{flex-wrap:wrap;padding:10px 14px}.sbox{order:9;flex-basis:100%}nav a{padding:6px 6px}}
+@media(max-width:480px){#up .t{display:none}.logo{font-size:20px}nav{display:none}}
 .logo{font-size:24px;font-weight:700}.logo i{color:var(--pk);font-style:normal}
 nav a{padding:6px 10px;color:var(--mu)}nav a.on{color:var(--pk)}
-.search{flex:1;min-width:180px;max-width:520px;background:var(--s);border:1px solid var(--b);border-radius:6px;padding:9px 12px}
+.search{flex:1;min-width:0;background:var(--s);border:1px solid var(--b);border-radius:22px;padding:10px 16px}
 .btn{border:1px solid var(--b);background:var(--s);padding:8px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--mu)}.btn.pk{background:var(--pk);border-color:var(--pk);color:#1a0610;font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{padding:2px 8px;font-size:12px}.btn.on{border-color:var(--pk);color:var(--pk)}
 .av{width:30px;height:30px;border-radius:50%;background:var(--pk);color:#1a0610;display:inline-grid;place-items:center;font-weight:700;overflow:hidden;flex:none;vertical-align:middle}
 .av img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
-.av.xs{width:20px;height:20px;font-size:11px}.av.lg{width:120px;height:120px;font-size:52px;border:2px solid var(--b)}
+.av.xs{width:20px;height:20px;font-size:11px}.av.md{width:48px;height:48px;font-size:22px}.av.lg{width:120px;height:120px;font-size:52px;border:2px solid var(--b)}
 a.ul{font-weight:700}a.ul:hover,.by a:hover{color:var(--pk)}
 .by{display:flex;align-items:center;gap:6px;margin-top:4px}
 .prof{text-align:center;max-width:560px;margin:6px auto 0}.prof h1{font-size:40px;margin:12px 0 4px}
@@ -82,14 +102,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible,.card:focus-visible
 .pick-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
 @media(prefers-reduced-motion:no-preference){.card,.bt{transition:border-color .15s}}
 </style></head><body>
-<header id="hd"></header><main id="app"></main><div id="md"></div><div id="wall"></div><div id="toast"></div>
+<header id="hd"></header><main id="app"></main><div id="dd"></div><div id="md"></div><div id="wall"></div><div id="toast"></div>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---------- API client ----------
 // Same-origin cookie session (Redis on the server). Every POST/PUT/DELETE sends the CSRF token.
-const S={me:null,csrf:null,cats:['Pixel art','Environments','Game UI','Character design','Level design','3D voxel'],cat:'For you',q:'',lock:0,back:null,walled:false,wallT:0};
+const S={me:null,csrf:null,cats:['Pixel art','Environments','Game UI','Character design','Level design','3D voxel'],cat:'For you',q:'',lock:0,back:null,walled:false,wallT:0,accounts:[],maxAcc:5,unread:0,open:null};
 class ApiErr extends Error{constructor(status,data){super(data.error||('Request failed ('+status+')'));this.status=status;this.data=data}}
 async function api(method,url,body){
   const opt={method,headers:{},credentials:'same-origin'};
@@ -101,15 +121,17 @@ async function api(method,url,body){
     if(r.status===400&&/session expired/i.test(data.error||'')&&!opt._retried){await loadMe();opt.headers['X-CSRFToken']=S.csrf;opt._retried=1;return api(method,url,body)}
     throw new ApiErr(r.status,data)}
   return data}
-async function loadMe(){const d=await api('GET','/api/me');S.me=d.user;return d.user}
+async function loadMe(){const d=await api('GET','/api/me');setMe(d);return d.user}
+// Every response that changes who is logged in carries user, accounts and unread.
+function setMe(d){S.me=d.user||null;S.accounts=d.accounts||[];S.unread=d.unread||0;if(d.max_accounts)S.maxAcc=d.max_accounts}
 function toast(msg,ok){const t=$('#toast');t.innerHTML=`<div class="toast ${ok?'ok':''}">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3500)}
 // Run an action; on 401 go to login, otherwise show the server's message.
 async function act(fn){try{return await fn()}catch(e){if(e.status===401){toLogin();toast('Log in first.')}else toast(e.message)}}
-const route=()=>location.hash.slice(1)||'explore',isAuth=()=>/^(login|register)$/.test(route());
+const route=()=>location.hash.slice(1)||'explore',isAuth=()=>/^(login|register|add-account|add-register)$/.test(route());
 // Remember where the user was, so after logging in they come back to it.
 function toLogin(){if(!isAuth())S.back=location.hash;location.hash='login'}
 const needLogin=()=>{if(!S.me){toLogin();return true}return false};
-const afterLogin=()=>{S.walled=false;try{sessionStorage.removeItem('dr_wall')}catch(e){}const b=S.back;S.back=null;location.hash=b&&b!='#login'&&b!='#register'?b:'explore'};
+const afterLogin=()=>{S.walled=false;try{sessionStorage.removeItem('dr_wall')}catch(e){}const b=S.back;S.back=null;location.hash=b&&!/^#(login|register|add-account|add-register)$/.test(b)?b:'explore'};
 
 // ---------- login wall: visitors can scroll for a few seconds, then must log in (like Pinterest) ----------
 const WALL_MS=5000;
@@ -142,20 +164,60 @@ const avatar=(name,url,cls='')=>`<span class="av ${cls}" aria-hidden="true">${ur
 const stars=(n,pick)=>`<span class="st ${pick?'pick':''}">${[1,2,3,4,5].map(i=>`<span data-v="${i}" class="${i>n?'off':''}">★</span>`).join('')}</span>`;
 const imgTag=(p,big)=>`<img src="${esc(p.image_url)}" width="${p.width}" height="${p.height}" alt="${esc(p.title)}" ${big?'':'loading="lazy"'} class="${p.width<300?'pixel':''}" draggable="false">`;
 
-function hd(){const h=route(),me=S.me,mine=me&&h.toLowerCase().startsWith('u/'+me.username.toLowerCase());
-$('#hd').innerHTML=`<a class="logo px" href="#explore">DevRoom <i>✦</i></a><nav><a href="#explore" class="${h=='explore'||h.startsWith('pin')?'on':''}">Explore</a>${me?`<a href="#boards" class="${h.startsWith('board')?'on':''}">Boards</a>`:''}</nav>
-<input class="search" id="q" type="text" placeholder="Search game art, pixel sprites, level concepts, tags…" value="${esc(S.q)}" aria-label="Search">
-${me?`<button class="btn" id="up">+ Upload pin</button><a href="#u/${encodeURIComponent(me.username)}" title="Your profile" aria-label="Your profile" style="${mine?'outline:2px solid var(--pk);border-radius:50%':''}">${avatar(me.username,me.avatar_url)}</a>`:`<a class="btn" href="#login">Log in</a><a class="btn pk" href="#register">Register</a>`}`;
+const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
+function hd(){const h=route(),me=S.me;
+$('#hd').innerHTML=`<a class="logo px" href="#explore">DevRoom <i>✦</i></a><nav><a href="#explore" class="${h=='explore'||h.startsWith('pin')?'on':''}">Explore</a>${me?`<a href="#boards" class="${h.startsWith('board')||h=='saved'?'on':''}">Boards</a>`:''}</nav>
+<div class="sbox"><input class="search" id="q" type="text" placeholder="Search game art, pixel sprites, level concepts, tags…" value="${esc(S.q)}" aria-label="Search"></div>
+<div class="hr">${me?`<button class="btn pk" id="up" title="Create pin">+<span class="t"> Create pin</span></button>
+<button class="ib ${S.open=='nt'?'on':''}" id="bell" aria-label="Notifications${S.unread?' ('+S.unread+' new)':''}" aria-haspopup="true">${BELL}${S.unread?`<span class="badge">${S.unread>99?'99+':S.unread}</span>`:''}</button>
+<button class="accb ${S.open=='acc'?'on':''}" id="acc" aria-label="Your accounts" aria-haspopup="true">${avatar(me.username,me.avatar_url)}<span aria-hidden="true">▾</span></button>`
+:`<a class="btn" href="#login">Log in</a><a class="btn pk" href="#register">Register</a>`}</div>`;
 let t;$('#q').oninput=e=>{S.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{if(route()!='explore')location.hash='explore';else loadGrid()},250)};
-if($('#up'))$('#up').onclick=()=>upload()}
-async function logout(){await act(async()=>{await api('POST','/api/logout');await loadMe();toast('Logged out.',1);location.hash='explore';go()})}
+if(me){$('#up').onclick=()=>upload();$('#bell').onclick=e=>{e.stopPropagation();toggleDD('nt')};$('#acc').onclick=e=>{e.stopPropagation();toggleDD('acc')}}}
+// ---------- dropdowns: notifications and the account switcher ----------
+function closeDD(){if(!S.open)return;S.open=null;$('#dd').innerHTML='';hd()}
+function toggleDD(k){if(S.open==k){closeDD();return}S.open=k;hd();k=='nt'?notifs():accMenu()}
+addEventListener('click',e=>{if(S.open&&!e.target.closest('#dd'))closeDD()});
+addEventListener('keydown',e=>{if(e.key=='Escape')closeDD()});
+function accMenu(){const me=S.me,n=1+S.accounts.length;
+$('#dd').innerHTML=`<div class="dd panel" role="menu"><div class="kick">CURRENTLY IN</div>
+<a class="row" href="#u/${encodeURIComponent(me.username)}">${avatar(me.username,me.avatar_url,'md')}<span><b>@${esc(me.username)}</b><div class="mono">Your profile</div></span></a>
+<a class="row" href="#boards">Your boards</a>${me.is_admin?'<a class="row" href="#admin">Moderation</a>':''}
+<hr><div class="kick">YOUR ACCOUNTS (${n}/${S.maxAcc})</div>
+${S.accounts.map(a=>`<button class="row" data-sw="${esc(a.username)}">${avatar(a.username,a.avatar_url)}<span>@${esc(a.username)}<div class="mono">Switch to this account</div></span></button>`).join('')}
+${n<S.maxAcc?'<a class="row" href="#add-account">+ Add account</a>':`<div class="mono" style="padding:0 8px">You can be logged in to ${S.maxAcc} accounts at once.</div>`}
+<hr><button class="row" id="lo1">Log out @${esc(me.username)}</button>${S.accounts.length?'<button class="row" id="loa">Log out of all accounts</button>':''}</div>`;
+$('#dd').querySelectorAll('a.row').forEach(a=>a.addEventListener('click',()=>{S.open=null;$('#dd').innerHTML=''}));
+$('#dd').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>act(async()=>{const d=await api('POST','/api/accounts/switch',{username:b.dataset.sw});
+setMe(d);S.open=null;$('#dd').innerHTML='';toast('Switched to @'+d.user.username+'.',1);go()}));
+$('#lo1').onclick=()=>logout(false);if($('#loa'))$('#loa').onclick=()=>logout(true)}
+async function logout(all){await act(async()=>{const d=await api('POST','/api/logout',{all:!!all});S.open=null;$('#dd').innerHTML='';
+if(d.user){setMe(d);toast('Logged out. You are now @'+d.user.username+'.',1);go();return}
+await loadMe();toast('Logged out.',1);location.hash='explore';go()})}
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' d'};
+function noteText(n){const who=n.actor?`<b>@${esc(n.actor)}</b>`:'',pin=n.pin?`“${esc(n.pin.title)}”`:'',msg=n.message?` <q>${esc(n.message)}</q>`:'';
+return {pin_like:`${who} liked your pin ${pin}`,pin_comment:`${who} commented on your pin ${pin}:${msg}`,comment_reply:`${who} replied to your comment on ${pin}:${msg}`,
+follow:`${who} started following you`,game_review:`${who} rated your game “${esc(n.game&&n.game.title)}” ★ ${esc(n.message)}`,
+pin_banned:`Your pin ${pin} was banned because of inappropriate content.${msg}`}[n.kind]||''}
+const noteLink=n=>n.kind=='follow'?'u/'+encodeURIComponent(n.actor):n.pin?'pin'+n.pin.id:n.game&&n.game.pin_id?'pin'+n.game.pin_id:'u/'+encodeURIComponent(n.actor||S.me.username);
+async function notifs(){$('#dd').innerHTML='<div class="dd panel"><p class="mono">Loading…</p></div>';
+await act(async()=>{const {notifications:list}=await api('GET','/api/notifications');if(S.open!='nt')return;
+$('#dd').innerHTML=`<div class="dd panel" role="menu"><div style="display:flex;justify-content:space-between;align-items:center"><h3 class="px" style="margin:0">Notifications</h3><span class="mono">${list.length?'':'nothing yet'}</span></div>
+${list.map((n,i)=>`<div class="nt ${n.read?'':'new'}" data-i="${i}" tabindex="0">${n.kind=='pin_banned'?'<span class="ic" aria-hidden="true">!</span>':avatar(n.actor,n.actor_avatar)}
+<div class="tx">${noteText(n)}<div class="mono">${ago(n.created_at)}</div></div>${n.pin&&n.pin.image_url?`<img class="th" src="${esc(n.pin.image_url)}" alt="">`:''}</div>`).join('')||'<p style="color:var(--mu)">When someone likes, comments on or saves your work, you will see it here.</p>'}</div>`;
+$('#dd').querySelectorAll('.nt').forEach(el=>{const go_=()=>{const n=list[+el.dataset.i];S.open=null;$('#dd').innerHTML='';location.hash=noteLink(n)};el.onclick=go_;el.onkeydown=e=>{if(e.key=='Enter')go_()}});
+if(S.unread){await api('POST','/api/notifications/read');S.unread=0;hd()}})}
+// New notifications: check every 30 s while the tab is visible.
+setInterval(()=>{if(S.me&&!document.hidden)api('GET','/api/notifications/unread').then(d=>{if(d.unread!=S.unread){S.unread=d.unread;if(S.open!='acc')hd()}}).catch(()=>{})},30000);
 
 // tools(p, el): optional extra controls under the card (organizing a board)
 function card(p,tools){const d=document.createElement('div');d.className='card';d.tabIndex=0;
-d.innerHTML=`${imgTag(p)}<button class="save ${p.saved?'on':''}" aria-label="Save to board" title="Save to board">▮</button><div class="m"><h3>${esc(p.title)}</h3><div class="by">${avatar(p.author,p.author_avatar,'xs')}<a class="mono" href="#u/${encodeURIComponent(p.author)}">@${esc(p.author)}</a></div>${p.tags.length?`<div class="mono">${p.tags.map(esc).join(' · ')}</div>`:''}</div>`;
+d.innerHTML=`${imgTag(p)}${p.banned?'<span class="bn">BANNED</span>':''}<button class="save ${p.saved?'on':''}" aria-label="Save to board" title="Save to board">▮</button><div class="m"><h3>${esc(p.title)}</h3><div class="by">${avatar(p.author,p.author_avatar,'xs')}<a class="mono" href="#u/${encodeURIComponent(p.author)}">@${esc(p.author)}</a></div>${p.tags.length?`<div class="mono">${p.tags.map(esc).join(' · ')}</div>`:''}</div>`;
 if(tools)tools(p,d);
-d.onclick=e=>{if(e.target.closest('a,.tools'))return;if(e.target.closest('.save')){if(!needLogin())boardPicker(p.id,saved=>{p.saved=saved;e.target.classList.toggle('on',saved)})}else location.hash='pin'+p.id};
+d.onclick=e=>{if(e.target.closest('a,.tools'))return;
+if(e.target.closest('.save')){if(!needLogin())boardPicker(p.id,saved=>{p.saved=saved;e.target.classList.toggle('on',saved)})}else location.hash='pin'+p.id};
 d.onkeydown=e=>{if(e.key=='Enter'&&e.target===d)location.hash='pin'+p.id};return d}
+async function toggleLike(p,done){await act(async()=>{const d=await api(p.liked?'DELETE':'PUT',`/api/pins/${p.id}/like`);p.liked=d.liked;p.like_count=d.like_count;done()})}
 function fill(g,pins,empty,tools){g.innerHTML='';pins.forEach(p=>g.append(card(p,tools)));if(!pins.length)g.innerHTML=`<p class="mono">${empty}</p>`}
 
 // ---------- explore ----------
@@ -169,11 +231,27 @@ $('#app').innerHTML=`<div class="hero"><div><div class="kick">YOUR NEXT GREAT ID
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.cat=b.textContent;explore()});$('#qs').onclick=e=>{e.preventDefault();S.cat='Environments';explore()};loadGrid()}
 
 // ---------- boards ----------
-async function boards(){if(needLogin())return;
-$('#app').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><h1 class="px" style="font-size:36px">Your boards</h1><button class="btn pk" id="nb">+ New board</button></div><div class="boards" id="bl"><p class="mono">Loading…</p></div>`;
-$('#nb').onclick=()=>newBoard(()=>boards());
-await act(async()=>{const {boards}=await api('GET','/api/boards');$('#bl').innerHTML=boardTiles(boards,'No boards yet. Create one, then hit the bookmark on any pin.')})}
-const boardTiles=(list,empty)=>list.length?list.map(b=>`<a class="bt" href="#board${b.id}"><div class="cv">${b.cover_url?`<img src="${esc(b.cover_url)}" alt="" class="pixel">`:'empty'}</div><div class="m"><b>${esc(b.title)}</b><div class="mono">${plural(b.pin_count,'pin')}${b.is_public?'':' · private'}</div></div></a>`).join(''):`<p style="color:var(--mu)">${empty}</p>`;
+// "Your saved ideas": tabs Pins (saved / created by you) and Boards (all / private), with your profile card.
+let svPins='saved',svBoards='all';
+async function saved(tab){if(needLogin())return;const me=S.me,base='#u/'+encodeURIComponent(me.username);
+$('#app').innerHTML=`<div class="svtop"><h1 class="px">Your saved ideas</h1><div class="mecard"><a href="${base}" aria-label="Your profile">${avatar(me.username,me.avatar_url,'md')}</a>
+<div><a href="${base}" class="ul" style="font-size:18px">@${esc(me.username)}</a><div class="st2" id="fc2"><span class="mono">…</span></div></div><a class="btn" href="${base}">Your profile</a></div></div>
+<div class="ptabs left"><a href="#saved" class="${tab=='pins'?'on':''}">Pins</a><a href="#boards" class="${tab=='boards'?'on':''}">Boards</a></div>
+<div class="bar">${tab=='pins'?[['saved','Saved'],['mine','Created by you']].map(([k,l])=>`<button class="chip ${svPins==k?'on':''}" data-f="${k}">${l}</button>`).join('')
+:[['all','All boards'],['private','Private']].map(([k,l])=>`<button class="chip ${svBoards==k?'on':''}" data-f="${k}">${l}</button>`).join('')}<span class="sp"></span>
+<button class="btn pk" id="cr">${tab=='pins'?'+ Create pin':'+ Create board'}</button></div><div id="sc"><p class="mono">Loading…</p></div>`;
+$('#app').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{tab=='pins'?svPins=b.dataset.f:svBoards=b.dataset.f;saved(tab)});
+$('#cr').onclick=()=>tab=='pins'?upload():newBoard(()=>saved('boards'));
+api('GET','/api/users/'+encodeURIComponent(me.username)).then(({user:u})=>{const f=$('#fc2');if(!f)return;
+f.innerHTML=`<button id="sf2">${plural(u.followers,'follower')}</button> · <button id="sg2">${u.following} following</button>`;
+$('#sf2').onclick=()=>people(me.username,'followers');$('#sg2').onclick=()=>people(me.username,'following')}).catch(()=>{});
+await act(async()=>{if(tab=='pins'){const {pins}=await api('GET',svPins=='saved'?'/api/boards/saved':`/api/users/${encodeURIComponent(me.username)}/pins`);
+$('#sc').innerHTML='<div class="grid" id="g"></div>';fill($('#g'),pins,svPins=='saved'?'Nothing saved yet. Hit the bookmark on any pin.':'You have not published anything yet.')}
+else{let {boards}=await api('GET','/api/boards');if(svBoards=='private')boards=boards.filter(b=>!b.is_public);
+$('#sc').innerHTML=`<div class="boards">${boardTiles(boards,svBoards=='private'?'No private boards.':'No boards yet. Create one, then hit the bookmark on any pin.')}</div>`}})}
+// Board tile: collage of the 3 newest pins (big one left, two small right), like Pinterest.
+const collage=c=>c.length?`<div class="col">${[0,1,2].map(i=>c[i]?`<img src="${esc(c[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</div>`:'empty';
+const boardTiles=(list,empty)=>list.length?list.map(b=>`<a class="bt" href="#board${b.id}"><div class="cv">${collage(b.covers||[])}${b.is_public?'':'<span class="lock">private</span>'}</div><div class="m"><b>${esc(b.title)}</b><div class="mono">${plural(b.pin_count,'pin')} · ${ago(b.updated)}</div></div></a>`).join(''):`<p style="color:var(--mu)">${empty}</p>`;
 // One board. The owner can rename it, make it private, delete it, and organize its pins.
 async function board(id){$('#app').innerHTML='<p class="mono">Loading…</p>';let d;
 try{d=await api('GET','/api/boards/'+id)}catch(e){$('#app').innerHTML=`<p>${esc(e.message)}</p><a href="#explore" class="mono">← Back to explore</a>`;return}
@@ -230,7 +308,7 @@ ${u.bio?`<p class="bio">${esc(u.bio)}</p>`:u.is_me?'<p class="bio">Add a short b
 <div class="mono" style="margin-top:10px">Joined ${new Date(u.joined).toLocaleDateString('en',{month:'long',year:'numeric'})}</div></div>
 <div class="ptabs"><a href="${base}" class="${tab?'':'on'}">Pins</a><a href="${base}/boards" class="${tab?'on':''}">Boards</a></div><div id="pc"><p class="mono">Loading…</p></div>`;
 $('#sf').onclick=()=>people(u.username,'followers');$('#sg').onclick=()=>people(u.username,'following');
-if(u.is_me){$('#ep').onclick=()=>editProfile(u);$('#lo').onclick=logout}
+if(u.is_me){$('#ep').onclick=()=>editProfile(u);$('#lo').onclick=()=>logout(false)}
 else $('#fl').onclick=()=>{if(!needLogin())act(async()=>{const d=await api(u.i_follow?'DELETE':'PUT',`/api/users/${encodeURIComponent(u.username)}/follow`);
 u.i_follow=d.following;u.followers=d.followers;const b=$('#fl');b.textContent=d.following?'Following ✓':'Follow';b.className='btn '+(d.following?'on':'pk');$('#nf').textContent=d.followers})};
 await act(async()=>{if(tab){const {boards}=await api('GET',`/api/users/${encodeURIComponent(u.username)}/boards`);
@@ -268,12 +346,12 @@ async function pinPage(id){$('#app').innerHTML='<p class="mono">Loading…</p>';
 let pin,threads;try{[{pin},{threads}]=await Promise.all([api('GET','/api/pins/'+id),api('GET',`/api/pins/${id}/comments`)])}catch(e){$('#app').innerHTML=`<p>${esc(e.message)}</p><a href="#explore" class="mono">← Back to explore</a>`;return}
 let sel=null,pend=null,replyTo=null,rating=false;const game=pin.game;
 $('#app').innerHTML=`<a href="#explore" class="mono">← Back to explore</a><div class="split" style="margin-top:12px"><div><div class="stage" id="st">${imgTag(pin,1)}</div><p class="mono">Click anywhere on the image to leave a comment on that exact spot.</p></div>
-<div><div class="mono">${esc(pin.category.toUpperCase())}${game?' · '+esc(game.title):''}</div><h1 class="px" style="font-size:36px;margin:6px 0">${esc(pin.title)}</h1>
+<div>${pin.banned?`<div class="warn" style="border-color:var(--rd);color:var(--rd)"><b>This pin was banned</b> because of inappropriate content${pin.ban_reason?': '+esc(pin.ban_reason):''}. ${pin.is_mine?'Only you and the moderators can see it.':'Only its author and the moderators can see it.'}</div>`:''}<div class="mono">${esc(pin.category.toUpperCase())}${game?' · '+esc(game.title):''}</div><h1 class="px" style="font-size:36px;margin:6px 0">${esc(pin.title)}</h1>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><a href="#u/${encodeURIComponent(pin.author)}" style="display:flex;align-items:center;gap:8px">${avatar(pin.author,pin.author_avatar)}<span><b>${esc(pin.author)}</b> <span class="mono" id="fc">${plural(pin.author_followers,'follower')}</span></span></a>${pin.is_mine?'<button class="btn" id="ed">Edit pin</button>':`<button class="btn ${pin.author_following?'on':''}" id="fl">${pin.author_following?'Following ✓':'Follow'}</button>`}</div>
 ${pin.description?`<p style="color:var(--mu)">${esc(pin.description)}</p>`:''}<div style="margin:12px 0">${pin.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
 ${game?`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><span class="px" style="font-size:28px;color:var(--pk)" id="ga">${game.rating??'–'}</span> <span id="gs">${stars(Math.round(game.rating||0))}</span><div class="mono" id="gc">${plural(game.review_count,'rating')} for ${esc(game.title)}</div></div>${game.is_mine?'<span class="mono">your game</span>':`<button class="btn pk" id="rt">${game.my_review?'Edit your rating':'Rate game'}</button>`}</div><div id="rb"></div></div>`:''}
 <div class="tabs"><button data-t="0">Spatial feedback <span id="tn">${threads.length}</span></button>${game?`<button data-t="1">Reviews</button>`:''}</div><div id="cl"></div>
-<div class="panel" id="cp"></div><button class="btn" id="sv" style="margin-top:12px;width:100%">${pin.saved?'Saved ✓ (change boards)':'Save pin'}</button></div></div>`;
+<div class="panel" id="cp"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ${pin.liked?'on':''}" id="lk" aria-pressed="${pin.liked}">♥ <span id="lkn">${pin.like_count}</span></button><button class="btn" id="sv" style="flex:1">${pin.saved?'Saved ✓ (change boards)':'Save pin'}</button>${pin.is_mine?'':`<button class="btn" id="rp2" ${pin.reported?'disabled':''}>${pin.reported?'Reported':'Report'}</button>`}</div></div></div>`;
 const st=$('#st');
 const reload=async()=>{({threads}=await api('GET',`/api/pins/${id}/comments`));$('#tn').textContent=threads.length;mk();list()};
 function mk(){st.querySelectorAll('.mk').forEach(e=>e.remove());
@@ -304,6 +382,8 @@ if($('#fl'))$('#fl').onclick=()=>{if(!needLogin())act(async()=>{const d=await ap
 pin.author_following=d.following;$('#fl').textContent=d.following?'Following ✓':'Follow';$('#fl').classList.toggle('on',d.following);$('#fc').textContent=plural(d.followers,'follower')})};
 $('#sv').onclick=()=>{if(!needLogin())boardPicker(id,s=>{pin.saved=s;$('#sv').textContent=s?'Saved ✓ (change boards)':'Save pin'})};
 if($('#ed'))$('#ed').onclick=()=>editPin(pin);
+$('#lk').onclick=()=>{if(!needLogin())toggleLike(pin,()=>{$('#lkn').textContent=pin.like_count;$('#lk').classList.toggle('on',pin.liked);$('#lk').setAttribute('aria-pressed',pin.liked)})};
+if($('#rp2'))$('#rp2').onclick=()=>{if(!needLogin())reportPin(pin,()=>{$('#rp2').textContent='Reported';$('#rp2').disabled=true})};
 if($('#rt'))$('#rt').onclick=()=>{if(needLogin())return;const my=game.my_review||{rating:0,pros:'',cons:'',body:''};let v=my.rating;
 $('#rb').innerHTML=`<div style="margin-top:10px"><div id="pk">${stars(v,1)}</div><label for="rp">Pros</label><textarea id="rp" rows="2" maxlength="2000">${esc(my.pros)}</textarea><label for="rc">Cons</label><textarea id="rc" rows="2" maxlength="2000">${esc(my.cons)}</textarea><label for="rx">Overall (optional)</label><textarea id="rx" rows="2" maxlength="2000">${esc(my.body)}</textarea><div class="err" id="re"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn pk" id="rs">Submit rating</button></div></div>`;
 $('#pk').onclick=e=>{const s=e.target.dataset.v;if(s){v=+s;$('#pk').innerHTML=stars(v,1)}};
@@ -334,12 +414,42 @@ if($('#eg').value=='new'){if(!$('#en').value.trim()){$('#ee').textContent='Name 
 $('#ok').disabled=true;act(async()=>{try{await api('PATCH','/api/pins/'+pin.id,body);$('#md').innerHTML='';toast('Pin saved.',1);go()}
 catch(err){if([400,404].includes(err.status))$('#ee').textContent=err.message;else throw err}finally{if($('#ok'))$('#ok').disabled=false}})}}
 
+// Report a pin to the moderators.
+function reportPin(pin,done){const R=['Spam or advertising','Inappropriate content','Stolen art (not the author\'s work)','Something else'];
+$('#md').innerHTML=`<div class="modal"><form class="panel" id="rf"><h2 class="px" style="margin-top:0">Report pin</h2><p class="mono">Moderators will review “${esc(pin.title)}”.</p>
+${R.map((r,i)=>`<label class="inline"><input type="radio" name="rr" value="${esc(r)}" ${i?'':'checked'}> ${esc(r)}</label>`).join('')}
+<label for="rd">Details (optional)</label><textarea id="rd" rows="2" maxlength="200"></textarea><div class="err" id="re2"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="x">Cancel</button><button class="btn pk">Send report</button></div></form></div>`;
+$('#x').onclick=()=>$('#md').innerHTML='';
+$('#rf').onsubmit=e=>{e.preventDefault();const r=$('#rf').querySelector('input[name=rr]:checked').value,dt=$('#rd').value.trim();
+act(async()=>{try{await api('POST',`/api/pins/${pin.id}/report`,{reason:dt?r+': '+dt:r});$('#md').innerHTML='';toast('Thanks. A moderator will look at it.',1);done()}
+catch(err){if([400,409].includes(err.status)){$('#re2').textContent=err.message;if(err.status==409)done()}else throw err}})}}
+
+// ---------- moderation (moderators only) ----------
+async function adminPage(){if(needLogin())return;if(!S.me.is_admin){$('#app').innerHTML='<p>Only moderators can see this page.</p>';return}
+$('#app').innerHTML='<h1 class="px" style="font-size:36px">Moderation</h1><div id="ar2"><p class="mono">Loading…</p></div>';
+await act(async()=>{const d=await api('GET','/api/admin/reports');
+$('#ar2').innerHTML=`<h2 class="px">Reported pins (${d.reports.length})</h2>${d.reports.map(r=>`<div class="rep-row"><a href="#pin${r.id}"><img src="${esc(r.image_url)}" alt=""></a><div style="flex:1;min-width:0">
+<a href="#pin${r.id}"><b>${esc(r.title)}</b></a> by ${ulink(r.author)} · <span class="mono">${plural(r.reports,'report')}</span>
+<ul style="margin:6px 0;color:var(--mu);font-size:13px">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" maxlength="300" value="${esc(r.reasons[0])}" aria-label="Reason shown to the author" style="flex:1;min-width:180px" id="br${r.id}">
+<button class="btn dg" data-ban="${r.id}">Ban pin</button><button class="btn" data-dis="${r.id}">Dismiss reports</button></div></div></div>`).join('')||'<p style="color:var(--mu)">No open reports.</p>'}
+<h2 class="px" style="margin-top:28px">Banned pins (${d.banned.length})</h2>${d.banned.map(b=>`<div class="rep-row"><a href="#pin${b.id}"><img src="${esc(b.image_url)}" alt=""></a><div style="flex:1"><a href="#pin${b.id}"><b>${esc(b.title)}</b></a> by ${ulink(b.author)}<div class="mono">${esc(b.ban_reason||'')} · ${ago(b.banned_at)} ago</div></div><button class="btn" data-unban="${b.id}">Unban</button></div>`).join('')||'<p style="color:var(--mu)">Nothing is banned.</p>'}`;
+$('#ar2').querySelectorAll('[data-ban]').forEach(b=>b.onclick=()=>act(async()=>{const id=b.dataset.ban,reason=$('#br'+id).value.trim();if(!reason){toast('Write the reason the author will see.');return}
+await api('POST',`/api/admin/pins/${id}/ban`,{reason});toast('Pin banned. The author was notified.',1);adminPage()}));
+$('#ar2').querySelectorAll('[data-dis]').forEach(b=>b.onclick=()=>act(async()=>{await api('POST',`/api/admin/pins/${b.dataset.dis}/dismiss`);toast('Reports dismissed.',1);adminPage()}));
+$('#ar2').querySelectorAll('[data-unban]').forEach(b=>b.onclick=()=>act(async()=>{await api('POST',`/api/admin/pins/${b.dataset.unban}/unban`);toast('Pin is visible again.',1);adminPage()}))})}
+
 // ---------- login / register ----------
-function authPage(mode){const reg=mode=='register';
-if(S.me){location.hash='explore';return}
+// mode: login | register | add-account | add-register (the last two keep the accounts already logged in)
+function authPage(mode){const add=mode.startsWith('add-'),reg=mode=='register'||mode=='add-register';
+if(S.me&&!add){location.hash='explore';return}
+if(add&&!S.me){location.hash=reg?'register':'login';return}
+const L=add?'#add-account':'#login',R=add?'#add-register':'#register';
 $('#app').innerHTML=`<div class="auth"><div class="art" id="ar"><div><div class="px" style="font-size:30px;line-height:1.15">${reg?'Great games start with a little spark.':'Good to have you back, player.'}</div><p style="font-size:13px">${reg?'Collect the worlds you love. Find your room in the indie game universe.':'Your boards, your favorite creators, and your next big idea.'}</p></div></div>
-<form id="f" novalidate><div class="kick" style="color:var(--pk)">${reg?'PLAYER REGISTRATION':'CONTINUE YOUR ADVENTURE'}</div><h1 class="px" style="font-size:34px;margin:6px 0">${reg?'Join the room.':'Welcome back.'}</h1>
-<div class="seg"><a href="#register" class="${reg?'on':''}">Create account</a><a href="#login" class="${reg?'':'on'}">Log in</a></div>
+<form id="f" novalidate><div class="kick" style="color:var(--pk)">${add?'ADD ANOTHER ACCOUNT':reg?'PLAYER REGISTRATION':'CONTINUE YOUR ADVENTURE'}</div><h1 class="px" style="font-size:34px;margin:6px 0">${add?'One more room.':reg?'Join the room.':'Welcome back.'}</h1>
+${add?`<p class="mono">You stay logged in as ${[S.me,...S.accounts].map(a=>'@'+esc(a.username)).join(', ')}. Switch between accounts in the menu under your picture (max ${S.maxAcc}).</p>`:''}
+<div class="seg"><a href="${R}" class="${reg?'on':''}">Create account</a><a href="${L}" class="${reg?'':'on'}">Log in</a></div>
 ${reg?`<label for="u">Username</label><input id="u" type="text" placeholder="pixelwanderer" autocomplete="username" maxlength="16"><div class="err" id="e1"></div><label for="m">Email address</label><input id="m" type="email" placeholder="player@example.com" autocomplete="email"><div class="err" id="e2"></div>`:`<label for="u">Username or email</label><input id="u" type="text" autocomplete="username"><div class="err" id="e1"></div>`}
 <label for="p">Password</label><input id="p" type="password" autocomplete="${reg?'new':'current'}-password"><div class="err" id="e3"></div>
 ${reg?`<label for="p2">Confirm password</label><input id="p2" type="password" autocomplete="new-password"><div class="err" id="e4"></div><label class="inline"><input type="checkbox" id="tc"> I agree to the Terms of Service and Privacy Policy.</label><div class="err" id="e5"></div>`:''}
@@ -354,11 +464,11 @@ lk();
 $('#f').onsubmit=e=>{e.preventDefault();[1,2,3,4,5].forEach(i=>set(i));const u=$('#u').value.trim(),p=$('#p').value;
 if(reg){let ok=1;if(!/^\w{4,16}$/.test(u)){set(1,'4–16 letters, numbers or underscores.');ok=0}if(!/^\S+@\S+\.\S+$/.test($('#m').value)){set(2,'Enter a valid email.');ok=0}
 if(p.length<10){set(3,'At least 10 characters.');ok=0}if(p!=$('#p2').value){set(4,'Passwords do not match. Try again.');ok=0}if(!$('#tc').checked){set(5,'You need to agree to continue.');ok=0}if(!ok)return;
-act(async()=>{try{const d=await api('POST','/api/register',{username:u,email:$('#m').value.trim(),password:p});S.me=d.user;toast('Welcome to DevRoom, '+d.user.username+'!',1);afterLogin()}
+act(async()=>{try{const d=await api('POST','/api/register',{username:u,email:$('#m').value.trim(),password:p,add});setMe(d);toast('Welcome to DevRoom, '+d.user.username+'!',1);afterLogin()}
 catch(err){const f=err.data&&err.data.fields;if(f){if(f.username)set(1,f.username);if(f.email)set(2,f.email);if(f.password)set(3,f.password)}else throw err}});return}
 if(!u){set(1,'Enter your username or email.');return}
-act(async()=>{try{const d=await api('POST','/api/login',{login:u,password:p});S.me=d.user;afterLogin()}
-catch(err){if(err.status==429){S.lock=Date.now()+(err.data.retry_after||30)*1000;lk()}else if(err.status==401)set(3,err.message);else throw err}})}}
+act(async()=>{try{const d=await api('POST','/api/login',{login:u,password:p,add});setMe(d);if(add)toast('Switched to @'+d.user.username+'.',1);afterLogin()}
+catch(err){if(err.status==429){S.lock=Date.now()+(err.data.retry_after||30)*1000;lk()}else if(err.status==401||err.status==409)set(3,err.message);else throw err}})}}
 
 // ---------- upload ----------
 async function upload(){let games=[];await act(async()=>{({games}=await api('GET','/api/games/mine'))});
@@ -382,8 +492,8 @@ $('#ok').disabled=true;act(async()=>{try{const d=await api('POST','/api/pins',fd
 catch(err){if([400,404,413,415].includes(err.status))$('#ue').textContent=err.message;else throw err}finally{if($('#ok'))$('#ok').disabled=false}})}}
 
 // ---------- router ----------
-function go(){const h=route();$('#md').innerHTML='';hd();window.scrollTo(0,0);wall();let m;
-if(h=='login'||h=='register')authPage(h);else if(h=='boards')boards();else if(/^board\d+$/.test(h))board(+h.slice(5));
+function go(){const h=route();$('#md').innerHTML='';S.open=null;$('#dd').innerHTML='';hd();window.scrollTo(0,0);wall();let m;
+if(isAuth())authPage(h);else if(h=='boards')saved('boards');else if(h=='saved')saved('pins');else if(h=='admin')adminPage();else if(/^board\d+$/.test(h))board(+h.slice(5));
 else if(/^pin\d+$/.test(h)){tab=0;pinPage(+h.slice(3))}
 else if(m=h.match(/^u\/([A-Za-z0-9_]{1,16})(\/boards)?$/))profile(m[1],!!m[2]);
 else if(h=='me'){if(!needLogin())location.hash='u/'+encodeURIComponent(S.me.username)}else explore()}

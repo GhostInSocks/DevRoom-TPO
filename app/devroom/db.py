@@ -1,6 +1,7 @@
 """Thin PostgreSQL layer: plain SQL, rows come back as dicts. No ORM."""
 from contextlib import contextmanager
 
+import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -25,20 +26,29 @@ def pool() -> ConnectionPool:
     return _pool
 
 
+def _run(fn):
+    """Run fn(conn) on a pooled connection. If PostgreSQL was restarted (or the database
+    recreated) the idle connections in the pool are dead: drop them and try once more."""
+    try:
+        with pool().connection() as conn:
+            return fn(conn)
+    except psycopg.OperationalError:
+        pool().check()  # closes the broken idle connections and opens new ones
+        with pool().connection() as conn:
+            return fn(conn)
+
+
 def one(sql: str, params=()) -> dict | None:
-    with pool().connection() as conn:
-        return conn.execute(sql, params).fetchone()
+    return _run(lambda conn: conn.execute(sql, params).fetchone())
 
 
 def all(sql: str, params=()) -> list[dict]:  # noqa: A001 - mirrors fetchall
-    with pool().connection() as conn:
-        return conn.execute(sql, params).fetchall()
+    return _run(lambda conn: conn.execute(sql, params).fetchall())
 
 
 def execute(sql: str, params=()) -> None:
     # Leaving the `with` block commits; an exception rolls back.
-    with pool().connection() as conn:
-        conn.execute(sql, params)
+    _run(lambda conn: conn.execute(sql, params))
 
 
 @contextmanager

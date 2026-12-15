@@ -17,7 +17,7 @@ from devroom.images import write_png
 DB_URL = os.environ.get("DEVROOM_TEST_DATABASE_URL")
 REDIS_URL = os.environ.get("DEVROOM_TEST_REDIS_URL", "redis://localhost:6379/15")
 FIXTURES = Path(__file__).parent / "fixtures"
-TABLES = "comment_votes, comments, reviews, board_pins, boards, pin_tags, tags, pins, games, follows, users"
+TABLES = "notifications, pin_reports, pin_likes, comment_votes, comments, reviews, board_pins, boards, pin_tags, tags, pins, games, follows, users"
 
 
 @pytest.fixture(scope="session")
