@@ -6,7 +6,7 @@ import psycopg
 from flask import Blueprint, g, jsonify, request, session
 from flask_wtf.csrf import generate_csrf
 
-from . import db
+from . import db, media
 from .http import ApiError, body, login_required
 from .security import hash_password, hit_rate_limit, needs_rehash, safe_next, verify_password
 
@@ -19,7 +19,9 @@ PASSWORD_MIN, PASSWORD_MAX = 10, 256
 
 
 def user_json(user: dict | None) -> dict | None:
-    return {"id": user["id"], "username": user["username"]} if user else None
+    if not user:
+        return None
+    return {"id": user["id"], "username": user["username"], "avatar_url": media.media_url(user.get("avatar_path"))}
 
 
 @bp.get("/me")
@@ -85,7 +87,7 @@ def login():
         raise ApiError(429, "Too many login attempts. Please wait before trying again.", retry_after=wait)
 
     user = db.one(
-        "SELECT id, username, password_hash FROM users WHERE lower(username) = lower(%s) OR lower(email) = lower(%s)",
+        "SELECT id, username, avatar_path, password_hash FROM users WHERE lower(username) = lower(%s) OR lower(email) = lower(%s)",
         (login_name, login_name),
     )
     if not verify_password(user["password_hash"] if user else None, password):
