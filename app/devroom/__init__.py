@@ -1,7 +1,7 @@
 import logging
 
 import redis
-from flask import Flask, g, jsonify, session
+from flask import Flask, jsonify
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -34,14 +34,9 @@ def create_app() -> Flask:
     # Every POST/PUT/DELETE must carry the session's CSRF token in the X-CSRFToken header.
     csrf.init_app(app)
 
-    @app.before_request
-    def load_user():
-        g.user = None
-        uid = session.get("uid")
-        if uid is not None:
-            g.user = db.one("SELECT id, username, avatar_path FROM users WHERE id = %s", (uid,))
-            if g.user is None:  # account deleted while logged in
-                session.clear()
+    from . import auth  # noqa: E402 (needs the app's config first)
+
+    app.before_request(auth.load_user)
 
     # Every error is JSON: {"error": "..."} (the frontend shows the message).
     app.register_error_handler(ApiError, error_response)
@@ -60,8 +55,8 @@ def create_app() -> Flask:
         log.exception("unhandled error")
         return jsonify(error="Something went wrong on our side."), 500
 
-    from . import auth, boards, comments, games, main, pins, users
+    from . import admin, boards, comments, games, main, notifications, pins, users
 
-    for module in (main, auth, pins, boards, comments, games, users):
+    for module in (main, auth, pins, boards, comments, games, users, notifications, admin):
         app.register_blueprint(module.bp)
     return app

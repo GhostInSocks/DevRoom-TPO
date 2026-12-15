@@ -36,7 +36,7 @@ def load() -> dict:
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_NAME": "devroom_session",
-        "SESSION_TTL_SECONDS": int(os.environ.get("DEVROOM_SESSION_TTL", 7 * 24 * 3600)),
+        "SESSION_TTL_SECONDS": int(os.environ.get("DEVROOM_SESSION_TTL", 30 * 24 * 3600)),  # 30 days
         "DB_POOL_MAX": int(os.environ.get("DEVROOM_DB_POOL_MAX", 5)),
         # How many reverse proxies (nginx) sit in front of the app; used to trust X-Forwarded-For.
         "TRUSTED_PROXIES": int(os.environ.get("DEVROOM_TRUSTED_PROXIES", 1)),

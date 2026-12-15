@@ -7,6 +7,7 @@ from flask import Blueprint, g, jsonify, request
 from . import db, media
 from .boards import boards_of
 from .http import ApiError, body, login_required, text
+from .notifications import notify
 from .pins import query_pins
 
 bp = Blueprint("users", __name__)
@@ -40,7 +41,7 @@ def profile(username: str):
         """SELECT u.username, u.bio, u.avatar_path, u.created_at,
                   (SELECT count(*) FROM follows WHERE followee_id = u.id) AS followers,
                   (SELECT count(*) FROM follows WHERE follower_id = u.id) AS following,
-                  (SELECT count(*) FROM pins WHERE author_id = u.id) AS pin_count,
+                  (SELECT count(*) FROM pins WHERE author_id = u.id AND (banned_at IS NULL OR u.id = %(me)s)) AS pin_count,
                   EXISTS (SELECT 1 FROM follows WHERE followee_id = u.id AND follower_id = %(me)s) AS i_follow
            FROM users u WHERE u.id = %(id)s""",
         {"id": u["id"], "me": _me()},
@@ -56,7 +57,8 @@ def profile(username: str):
 @bp.get("/api/users/<username>/pins")
 def user_pins(username: str):
     u = _find(username)
-    return jsonify(pins=query_pins(author=u["id"], lim=100))
+    # your own banned pins stay visible to you (with the reason), nobody else sees them
+    return jsonify(pins=query_pins(author=u["id"], lim=200, banned=u["id"] == _me()))
 
 
 @bp.get("/api/users/<username>/boards")
@@ -114,8 +116,10 @@ def _state(uid: int) -> dict:
 @login_required
 def follow(username: str):
     uid = _other(username)
-    db.execute("INSERT INTO follows (follower_id, followee_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
-               (g.user["id"], uid))
+    with db.transaction() as conn:
+        if conn.execute("INSERT INTO follows (follower_id, followee_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                        (g.user["id"], uid)).rowcount:
+            notify(conn, uid, g.user["id"], "follow")
     return jsonify(**_state(uid))
 
 
