@@ -2,11 +2,12 @@
 
 Run:  python3 -m devroom.seed      (with the same environment as the app, e.g. after loading .env)
 
-Adds 20 demo users (with bios and pixel-art profile pictures), their games, 40 pixel-art pins
-(landscapes, character sprites and game UI screens, all drawn here as real PNG files; the first
-10 with the same algorithm as the original design mock), boards, follows, spatial comments with
-replies and votes, and reviews. Safe to run again: does nothing if the demo users already exist.
-All demo users share the password DEMO_PASSWORD.
+Adds 22 demo users (with bios and pixel-art profile pictures, one moderator), their games,
+100 pixel-art pins (landscapes, character sprites and game UI screens, all drawn here as real
+PNG files; the first 10 with the same algorithm as the original design mock), boards, follows,
+likes, spatial comments with replies and votes, reviews, open reports, one banned pin and the
+notifications that all of this produced. Safe to run again: does nothing if the demo users
+already exist. All demo users share the password DEMO_PASSWORD.
 """
 import logging
 import math
@@ -87,7 +88,71 @@ PINS += [
     ("Floating market", "skyloft", "island", 39, "3D voxel", (48, 52), ["voxel", "market"], "Skyloft", "A market on a sky island."),
     ("Shrine at sunrise", "bitbyte", "sun", 40, "Environments", (48, 50), ["environment", "shrine"], "Sunken Shrine", "The shrine before it sank."),
 ]
-REVIEWERS = ["junjan_exe", "gigaperview", "pixelpal", "questlog"]
+REVIEWERS = ["junjan_exe", "gigaperview", "pixelpal", "questlog", "moderator"]
+MODERATOR = "moderator"
+SPAMMER = "freebies4u"
+
+
+def _more_pins(n: int) -> list[tuple]:
+    """n extra pins built from word lists, the same on every install."""
+    rnd = random.Random(99)
+    devs = {p[1]: p[7] for p in PINS}  # author -> first game
+    authors = sorted(devs)
+    lands = ["sun", "night", "sea", "forest", "ruin", "island", "desert", "snow", "lava", "candy", "dusk"]
+    adj = ["Misty", "Sunken", "Forgotten", "Glowing", "Quiet", "Stormy", "Golden", "Frozen", "Overgrown",
+           "Hidden", "Floating", "Rainy", "Ancient", "Neon", "Cozy", "Windy", "Crystal", "Sleepy"]
+    place = ["harbor", "library", "bazaar", "canyon", "greenhouse", "observatory", "bridge", "village", "lagoon",
+             "mine", "tower", "cathedral", "orchard", "station", "workshop", "marsh", "temple", "rooftops"]
+    chars = ["Moth knight", "Cactus bandit", "Owl librarian", "Robot gardener", "Frog wizard", "Slime merchant",
+             "Crab pirate", "Ghost chef", "Mushroom scout", "Star witch", "Lantern spirit", "Pigeon courier",
+             "Snail blacksmith", "Bat detective", "Cloud whale", "Toaster hero"]
+    uis = ["Quest log", "Map screen", "Dialogue box", "Skill tree", "Pause menu", "Save slots", "Crafting queue",
+           "Fishing HUD", "Character select", "Achievement popup", "Recipe book", "Bestiary page"]
+    levels = ["Grapple tutorial", "Boss arena blockout", "Speedrun shortcut", "Puzzle room", "Hub world layout",
+              "Stealth corridor", "Water temple flow", "Secret area"]
+    voxels = ["Voxel lighthouse", "Block canyon", "Cube village", "Voxel airship", "Voxel waterfall", "Block castle"]
+    descs = {"Environments": "Mood and lighting test.", "Character design": "First pass, feedback welcome.",
+             "Game UI": "Is this readable at a glance?", "Level design": "Blockout, not final art.",
+             "3D voxel": "Built block by block.", "Pixel art": "Practising palettes."}
+    used, out = {p[0] for p in PINS}, []
+    while len(out) < n:
+        roll = rnd.random()
+        pal = rnd.choice(lands)
+        if roll < 0.35:
+            title, kind, cat, size, tags = f"{rnd.choice(adj)} {rnd.choice(place)}", pal, "Environments", \
+                (48, rnd.choice([40, 48, 56, 64])), ["environment", rnd.choice(["lighting", "concept", "cozy", "landscape"])]
+        elif roll < 0.55:
+            title, kind, cat, size, tags = rnd.choice(chars), "sprite:" + pal, "Character design", \
+                (24, rnd.choice([24, 26, 28])), ["sprites", rnd.choice(["character", "npc", "enemy", "cute"])]
+        elif roll < 0.7:
+            title, kind, cat, size, tags = rnd.choice(uis), "ui:" + pal, "Game UI", \
+                (48, rnd.choice([28, 32, 40])), ["game ui", rnd.choice(["hud", "menu", "inventory"])]
+        elif roll < 0.82:
+            title, kind, cat, size, tags = rnd.choice(levels), pal, "Level design", \
+                (48, rnd.choice([40, 46, 52])), ["level design", rnd.choice(["blockout", "puzzle", "platformer"])]
+        elif roll < 0.92:
+            title, kind, cat, size, tags = rnd.choice(voxels), pal, "3D voxel", (48, rnd.choice([44, 52])), ["voxel"]
+        else:
+            title, kind, cat, size, tags = f"{rnd.choice(adj)} palette study", pal, "Pixel art", (48, 48), \
+                ["pixel art", "palette"]
+        if title in used:
+            title = f"{title} {['II', 'III', 'IV', 'V'][sum(t.startswith(title) for t in used) - 1]}" \
+                if sum(t.startswith(title) for t in used) <= 4 else None
+        if not title or title in used:
+            continue
+        used.add(title)
+        author = rnd.choice(authors)
+        out.append((title, author, kind, 100 + len(out), cat, size, tags, devs[author], descs[cat]))
+    return out
+
+
+PINS += _more_pins(60)
+# The one banned demo pin: spam from a fake account, so the moderation flow can be shown.
+SPAM_PIN = ("FREE GIVEAWAY click my link", SPAMMER, "candy", 666, "Pixel art", (48, 40), ["free", "giveaway"],
+            "Free Stuff", "Win 1000 coins!!! Visit my site in bio")
+REPORTED = [("Neon after hours", [("pixelpal", "Looks like a copy of another artist's work"),
+                                  ("questlog", "Stolen art?")]),
+            ("Order tickets", [("junjan_exe", "Spam")])]
 
 BIOS = {
     "mossbyte": "Solo dev making Lantern Town, a cozy night-market sim. Lighting nerd.",
@@ -110,8 +175,10 @@ BIOS = {
     "gigaperview": "Indie game reviewer. Honest, never mean.",
     "pixelpal": "Pixel art fan, collecting cozy worlds.",
     "questlog": "Player. My backlog is longer than my life.",
+    "moderator": "DevRoom moderator. Report anything that breaks the rules.",
+    "freebies4u": "free coins free skins click link",
 }
-NO_AVATAR = {"copperquest", "skyloft", "tinytiles", "questlog", "softspoke"}  # shown with their initial
+NO_AVATAR = {"copperquest", "skyloft", "tinytiles", "questlog", "softspoke", "freebies4u"}  # shown with their initial
 
 # owner, title, public, pin titles
 BOARDS = [
@@ -124,6 +191,20 @@ BOARDS = [
     ("questlog", "Want to play", True, ["Cloudbound islands", "Kitchen rush hour", "Desert caravan at dusk", "Glacier pass", "Beneath the blue", "Voxel harbor"]),
     ("lunadraws", "Palette studies", True, ["Moonpetal garden", "Shrine at sunrise", "Desert caravan at dusk", "Cloudbound islands"]),
 ]
+
+COMMENT_TEXTS = [
+    "The silhouette reads really well at this size.", "Could the light source be a bit warmer?",
+    "This corner feels empty compared to the rest.", "Love the palette, very calm.",
+    "The contrast here makes it hard to read.", "Is this tileable? Would be great for backgrounds.",
+    "The perspective looks a little off here.", "I'd play this right now.",
+    "Maybe one more highlight on the edge?", "This spot draws my eye first, nice composition.",
+    "The text in this box is too small on a phone.", "Great mood! What size is the canvas?",
+    "The outline is thicker on this side.", "Feels a bit noisy, maybe fewer colors?",
+    "Super readable, good job.", "The shadow direction does not match the moon.",
+]
+REPLY_TEXTS = ["Thanks, good catch!", "Fixed in the next version.", "Agreed!", "Haha, same.",
+               "It's 48 x 64, scaled 4x.", "I tried that, it got muddy. Will try again.",
+               "+1, I noticed that too.", "Thank you so much!"]
 
 # pin title, (x, y), author, text, replies [(author, text)], voters
 SPOT_COMMENTS = [
@@ -323,7 +404,7 @@ def seed(database_url: str, upload_dir: Path) -> bool:
         upload_dir.mkdir(parents=True, exist_ok=True)
         pw = hash_password(DEMO_PASSWORD)
         users = {}
-        names = sorted({p[1] for p in PINS}) + [n for n in REVIEWERS if n not in {p[1] for p in PINS}]
+        names = sorted({p[1] for p in PINS}) + [n for n in REVIEWERS if n not in {p[1] for p in PINS}] + [SPAMMER]
         for i, name in enumerate(names):
             avatar = None
             if name not in NO_AVATAR:
@@ -339,8 +420,8 @@ def seed(database_url: str, upload_dir: Path) -> bool:
         rnd.shuffle(order)
         order = list(range(10)) + order
         games, pin_ids = {}, {}
-        for age, idx in enumerate(order):
-            title, author, kind, s, cat, (w, h), tags, game, desc = PINS[idx]
+        for age, idx in enumerate(order + [len(PINS)]):
+            title, author, kind, s, cat, (w, h), tags, game, desc = (PINS + [SPAM_PIN])[idx]
             if game not in games:
                 games[game] = conn.execute("INSERT INTO games (developer_id, title) VALUES (%s, %s) RETURNING id",
                                            (users[author], game)).fetchone()["id"]
@@ -396,19 +477,85 @@ def seed(database_url: str, upload_dir: Path) -> bool:
                 conn.execute("INSERT INTO board_pins (board_id, pin_id, added_at) VALUES (%s, %s, now() - make_interval(mins => %s))",
                              (bid, pin_ids[t], i))
 
+        conn.execute("UPDATE users SET is_admin = true WHERE username = %s", (MODERATOR,))
+        people = [n for n in users if n not in (SPAMMER, MODERATOR)]
+
         # A follow network: everybody follows a few others; mossbyte is the popular one.
         pairs = {("pixelpal", "mossbyte"), ("gigaperview", "mossbyte")}
-        for name in users:
-            for other in rnd.sample([n for n in users if n != name], rnd.randint(2, 6)):
+        for name in people:
+            for other in rnd.sample([n for n in people if n != name], rnd.randint(2, 6)):
                 pairs.add((name, other))
-        for name in users:
+        for name in people:
             if name != "mossbyte" and rnd.random() < 0.6:
                 pairs.add((name, "mossbyte"))
         for a, b in sorted(pairs):
-            conn.execute("INSERT INTO follows (follower_id, followee_id) VALUES (%s, %s)", (users[a], users[b]))
-    log.info("seeded %d users, %d games, %d pins, %d boards, %d follows (password: %s)",
-             len(users), len(games), len(pin_ids), len(BOARDS), len(pairs), DEMO_PASSWORD)
+            conn.execute("INSERT INTO follows (follower_id, followee_id, created_at) VALUES "
+                         "(%s, %s, now() - make_interval(hours => %s))", (users[a], users[b], rnd.randint(1, 600)))
+
+        # Likes: every pin gets a few (newer pins a bit fewer).
+        likes = 0
+        for title, pid in pin_ids.items():
+            if title == SPAM_PIN[0]:
+                continue
+            for who in rnd.sample(people, rnd.randint(0, 12)):
+                conn.execute("INSERT INTO pin_likes (pin_id, user_id, created_at) VALUES "
+                             "(%s, %s, now() - make_interval(hours => %s))", (pid, users[who], rnd.randint(1, 400)))
+                likes += 1
+
+        # More spot comments with replies and votes on random pins (not on "Moonlight market").
+        authors_of = {p[0]: p[1] for p in PINS}
+        for title in rnd.sample([t for t in pin_ids if t not in ("Moonlight market", SPAM_PIN[0])], 35):
+            who = rnd.choice([n for n in people if n != authors_of[title]])
+            cid = conn.execute(
+                """INSERT INTO comments (pin_id, author_id, x, y, body, created_at)
+                   VALUES (%s, %s, %s, %s, %s, now() - make_interval(hours => %s)) RETURNING id""",
+                (pin_ids[title], users[who], round(rnd.uniform(0.1, 0.9), 2), round(rnd.uniform(0.1, 0.9), 2),
+                 rnd.choice(COMMENT_TEXTS), rnd.randint(2, 300))).fetchone()["id"]
+            for _ in range(rnd.randint(0, 2)):
+                rwho = rnd.choice([authors_of[title]] + people)
+                conn.execute("INSERT INTO comments (pin_id, author_id, parent_id, body, created_at) "
+                             "VALUES (%s, %s, %s, %s, now() - make_interval(hours => %s))",
+                             (pin_ids[title], users[rwho], cid, rnd.choice(REPLY_TEXTS), rnd.randint(1, 2)))
+            for v in rnd.sample([n for n in people if n != who], rnd.randint(0, 5)):
+                conn.execute("INSERT INTO comment_votes (comment_id, user_id) VALUES (%s, %s)", (cid, users[v]))
+
+        # Moderation: open reports, and the spam pin is banned.
+        for title, reps in REPORTED:
+            for who, reason in reps:
+                conn.execute("INSERT INTO pin_reports (pin_id, reporter_id, reason) VALUES (%s, %s, %s)",
+                             (pin_ids[title], users[who], reason))
+        conn.execute("UPDATE pins SET banned_at = now() - interval '2 hours', ban_reason = %s WHERE id = %s",
+                     ("Spam and links to an outside site.", pin_ids[SPAM_PIN[0]]))
+
+        _notifications(conn)
+    log.info("seeded %d users, %d games, %d pins, %d boards, %d follows, %d likes (password: %s)",
+             len(users), len(games), len(pin_ids), len(BOARDS), len(pairs), likes, DEMO_PASSWORD)
     return True
+
+
+def _notifications(conn) -> None:
+    """The notifications the demo activity would have produced; older than a day = already read."""
+    conn.execute("""
+        INSERT INTO notifications (user_id, actor_id, kind, pin_id, game_id, message, created_at)
+        SELECT f.followee_id, f.follower_id, 'follow', NULL::bigint, NULL::bigint, '', f.created_at FROM follows f
+        UNION ALL
+        SELECT p.author_id, l.user_id, 'pin_like', p.id, NULL, '', l.created_at
+          FROM pin_likes l JOIN pins p ON p.id = l.pin_id WHERE l.user_id <> p.author_id
+        UNION ALL
+        SELECT p.author_id, c.author_id, 'pin_comment', p.id, NULL, left(c.body, 120), c.created_at
+          FROM comments c JOIN pins p ON p.id = c.pin_id WHERE c.author_id <> p.author_id
+        UNION ALL
+        SELECT t.author_id, c.author_id, 'comment_reply', c.pin_id, NULL, left(c.body, 120), c.created_at
+          FROM comments c JOIN comments t ON t.id = c.parent_id JOIN pins p ON p.id = c.pin_id
+          WHERE c.author_id <> t.author_id AND t.author_id <> p.author_id
+        UNION ALL
+        SELECT gm.developer_id, r.author_id, 'game_review', NULL, gm.id, r.rating || '/5', r.created_at
+          FROM reviews r JOIN games gm ON gm.id = r.game_id WHERE r.author_id <> gm.developer_id
+        UNION ALL
+        SELECT author_id, NULL, 'pin_banned', id, NULL, ban_reason, banned_at FROM pins WHERE banned_at IS NOT NULL
+        ON CONFLICT DO NOTHING""")
+    conn.execute("UPDATE notifications SET read_at = created_at + interval '1 hour' "
+                 "WHERE created_at < now() - interval '1 day'")
 
 
 if __name__ == "__main__":
